@@ -1,0 +1,763 @@
+{
+  "contract_version": "1.0.0",
+  "api_version": "1",
+  "status": "49_implemented_2_restore_commands_reserved",
+  "commands": [
+    {
+      "command": "workspace init",
+      "stage": 1,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/workspace_init_request",
+      "response_schema": "contract.schema.json#/$defs/workspace_init_response",
+      "runtime_checks": [
+        "root_role",
+        "bootstrap_recovery",
+        "no_legacy_adoption",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "workspace status",
+      "stage": 1,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/workspace_status_request",
+      "response_schema": "contract.schema.json#/$defs/workspace_status_response",
+      "runtime_checks": [
+        "workspace_identity",
+        "files_available",
+        "request_command_matches_cli"
+      ]
+    },
+    {
+      "command": "request read",
+      "stage": 1,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/request_read_request",
+      "response_schema": "contract.schema.json#/$defs/request_read_response",
+      "runtime_checks": [
+        "receipt_lookup_no_replay_mutation",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "operation inspect",
+      "stage": 1,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/operation_inspect_request",
+      "response_schema": "contract.schema.json#/$defs/operation_inspect_response",
+      "runtime_checks": [
+        "actual_file_hashes",
+        "lease_and_receipt",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "operation recover",
+      "stage": 1,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/operation_recover_request",
+      "response_schema": "contract.schema.json#/$defs/operation_recover_response",
+      "runtime_checks": [
+        "os_lock_and_fencing",
+        "before_after_hashes",
+        "original_request_receipt",
+        "no_overwrite_human",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "workspace upgrade",
+      "stage": 1,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/workspace_upgrade_request",
+      "response_schema": "contract.schema.json#/$defs/workspace_upgrade_response",
+      "runtime_checks": [
+        "backup_verified",
+        "migration_checksums",
+        "exclusive_maintenance",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "backup create",
+      "stage": 1,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/backup_create_request",
+      "response_schema": "contract.schema.json#/$defs/backup_create_response",
+      "runtime_checks": [
+        "maintenance_gate",
+        "sqlite_backup_api",
+        "consistent_file_capture",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "backup inspect",
+      "stage": 1,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/backup_inspect_request",
+      "response_schema": "contract.schema.json#/$defs/backup_inspect_response",
+      "runtime_checks": [
+        "integrity_and_fk",
+        "manifest_hashes",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "backup restore plan",
+      "stage": 6,
+      "effect": "read",
+      "implemented": false,
+      "request_schema": "contract.schema.json#/$defs/backup_restore_plan_request",
+      "response_schema": "contract.schema.json#/$defs/backup_restore_plan_response",
+      "runtime_checks": [
+        "capture_current_state",
+        "root_role",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "backup restore",
+      "stage": 6,
+      "effect": "write",
+      "implemented": false,
+      "request_schema": "contract.schema.json#/$defs/backup_restore_request",
+      "response_schema": "contract.schema.json#/$defs/backup_restore_response",
+      "runtime_checks": [
+        "explicit_restore_authorization",
+        "current_backup",
+        "closed_connections",
+        "restore_journal",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "source import",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/source_import_request",
+      "response_schema": "contract.schema.json#/$defs/source_import_response",
+      "runtime_checks": [
+        "save_before_parse",
+        "dedup_files_not_utterances",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "source reparse",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/source_reparse_request",
+      "response_schema": "contract.schema.json#/$defs/source_reparse_response",
+      "runtime_checks": [
+        "parse_lease",
+        "parse_cas",
+        "immutable_blocks",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "source read",
+      "stage": 2,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/source_read_request",
+      "response_schema": "contract.schema.json#/$defs/source_read_response",
+      "runtime_checks": [
+        "source_revision",
+        "cursor_scope",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "source search",
+      "stage": 2,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/source_search_request",
+      "response_schema": "contract.schema.json#/$defs/source_search_response",
+      "runtime_checks": [
+        "literal_query",
+        "cursor_scope",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "draft create",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/draft_create_request",
+      "response_schema": "contract.schema.json#/$defs/draft_create_response",
+      "runtime_checks": [
+        "sources_exist",
+        "dependency_dag",
+        "same_target_kind",
+        "rejection_protection",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "draft read",
+      "stage": 2,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/draft_read_request",
+      "response_schema": "contract.schema.json#/$defs/draft_read_response",
+      "runtime_checks": [
+        "compute_before_fingerprint",
+        "no_commit",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "draft patch",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/draft_patch_request",
+      "response_schema": "contract.schema.json#/$defs/draft_patch_response",
+      "runtime_checks": [
+        "draft_cas",
+        "preserve_ids",
+        "dependency_dag",
+        "same_target_kind",
+        "rejection_protection",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "draft confirm",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/draft_confirm_request",
+      "response_schema": "contract.schema.json#/$defs/draft_confirm_response",
+      "runtime_checks": [
+        "approval_fingerprint",
+        "dependency_closure",
+        "all_targets_cas",
+        "atomic_wiki_and_receipt",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "wiki overview",
+      "stage": 2,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/wiki_overview_request",
+      "response_schema": "contract.schema.json#/$defs/wiki_overview_response",
+      "runtime_checks": [
+        "snapshot_or_current_projection",
+        "cursor_scope",
+        "request_command_matches_cli",
+        "workspace_identity",
+        "snapshot_reads_without_receipt"
+      ],
+      "snapshot_extension_stage": 3
+    },
+    {
+      "command": "wiki search",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/wiki_search_request",
+      "response_schema": "contract.schema.json#/$defs/wiki_search_response",
+      "runtime_checks": [
+        "snapshot_fixed_projection",
+        "cursor_scope",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ],
+      "snapshot_extension_stage": 3
+    },
+    {
+      "command": "wiki read",
+      "stage": 2,
+      "effect": "audit",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/wiki_read_request",
+      "response_schema": "contract.schema.json#/$defs/wiki_read_response",
+      "runtime_checks": [
+        "snapshot_membership",
+        "fact_ownership",
+        "scope_filter",
+        "non_snapshot_reads_require_request_id_and_persist_receipt",
+        "request_command_matches_cli",
+        "workspace_identity",
+        "snapshot_reads_without_receipt"
+      ],
+      "snapshot_extension_stage": 3
+    },
+    {
+      "command": "wiki update",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/wiki_update_request",
+      "response_schema": "contract.schema.json#/$defs/wiki_update_response",
+      "runtime_checks": [
+        "same_experience_targets",
+        "no_create_experience",
+        "authorization_scope",
+        "atomic_wiki_and_receipt",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "wiki history",
+      "stage": 2,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/wiki_history_request",
+      "response_schema": "contract.schema.json#/$defs/wiki_history_response",
+      "runtime_checks": [
+        "history_not_current",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "profile read",
+      "stage": 2,
+      "effect": "audit",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/profile_read_request",
+      "response_schema": "contract.schema.json#/$defs/profile_read_response",
+      "runtime_checks": [
+        "snapshot_profile",
+        "fields_allowlist",
+        "non_snapshot_reads_require_request_id_and_persist_receipt",
+        "request_command_matches_cli",
+        "workspace_identity",
+        "snapshot_reads_without_receipt"
+      ],
+      "snapshot_extension_stage": 3
+    },
+    {
+      "command": "profile update",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/profile_update_request",
+      "response_schema": "contract.schema.json#/$defs/profile_update_response",
+      "runtime_checks": [
+        "profile_cas",
+        "authorization_scope",
+        "field_sources",
+        "atomic_wiki_and_receipt",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "application create",
+      "stage": 3,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/application_create_request",
+      "response_schema": "contract.schema.json#/$defs/application_create_response",
+      "runtime_checks": [
+        "resolve_default_before_analysis",
+        "save_jd_without_template_allowed",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "application revise",
+      "stage": 3,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/application_revise_request",
+      "response_schema": "contract.schema.json#/$defs/application_revise_response",
+      "runtime_checks": [
+        "application_cas",
+        "new_revision",
+        "analysis_revalidation",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "application read",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/application_read_request",
+      "response_schema": "contract.schema.json#/$defs/application_read_response",
+      "runtime_checks": [
+        "application_revision",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "application list",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/application_list_request",
+      "response_schema": "contract.schema.json#/$defs/application_list_response",
+      "runtime_checks": [
+        "cursor_scope",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "application status",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/application_status_request",
+      "response_schema": "contract.schema.json#/$defs/application_status_response",
+      "runtime_checks": [
+        "derive_from_bound_versions",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "generation start",
+      "stage": 3,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/generation_start_request",
+      "response_schema": "contract.schema.json#/$defs/generation_start_response",
+      "runtime_checks": [
+        "bound_template_matches",
+        "analysis_ready_same_application",
+        "snapshot_atomic",
+        "replace_only_selected_refs",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "generation read",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/generation_read_request",
+      "response_schema": "contract.schema.json#/$defs/generation_read_response",
+      "runtime_checks": [
+        "immutable_generation",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "generation cancel",
+      "stage": 3,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/generation_cancel_request",
+      "response_schema": "contract.schema.json#/$defs/generation_cancel_response",
+      "runtime_checks": [
+        "no_delete_artifacts",
+        "cancel_worker_publish",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "artifact save",
+      "stage": 3,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/artifact_save_request",
+      "response_schema": "contract.schema.json#/$defs/artifact_save_response",
+      "runtime_checks": [
+        "artifact_cas",
+        "bound_template_before_analysis",
+        "analysis_snapshot_generation_consistent",
+        "no_wiki_writeback",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "artifact read",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/artifact_read_request",
+      "response_schema": "contract.schema.json#/$defs/artifact_read_response",
+      "runtime_checks": [
+        "typed_payload",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "template inspect",
+      "stage": 3,
+      "effect": "audit",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/template_inspect_request",
+      "response_schema": "contract.schema.json#/$defs/template_inspect_response",
+      "runtime_checks": [
+        "root_role",
+        "dependency_inventory",
+        "no_compile_claim",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "template register",
+      "stage": 3,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/template_register_request",
+      "response_schema": "contract.schema.json#/$defs/template_register_response",
+      "runtime_checks": [
+        "inspection_hash",
+        "template_cas",
+        "immutable_template_archive",
+        "no_move_origin",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "template list",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/template_list_request",
+      "response_schema": "contract.schema.json#/$defs/template_list_response",
+      "runtime_checks": [
+        "registered_versions",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "template read",
+      "stage": 3,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/template_read_request",
+      "response_schema": "contract.schema.json#/$defs/template_read_response",
+      "runtime_checks": [
+        "archive_hash",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "template policy update",
+      "stage": 4,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/template_policy_update_request",
+      "response_schema": "contract.schema.json#/$defs/template_policy_update_response",
+      "runtime_checks": [
+        "permission_range",
+        "new_binding_revision",
+        "old_policy_immutable",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume create",
+      "stage": 4,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_create_request",
+      "response_schema": "contract.schema.json#/$defs/resume_create_response",
+      "runtime_checks": [
+        "generation_template_matches",
+        "copy_required_only",
+        "work_absent",
+        "sample_pending",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume read",
+      "stage": 4,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_read_request",
+      "response_schema": "contract.schema.json#/$defs/resume_read_response",
+      "runtime_checks": [
+        "current_work_or_frozen_revision",
+        "manifest_actual_hash",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume patch",
+      "stage": 4,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_patch_request",
+      "response_schema": "contract.schema.json#/$defs/resume_patch_response",
+      "runtime_checks": [
+        "os_lock_and_fencing",
+        "work_hash_cas",
+        "checkpoint_external_changes",
+        "claim_snapshot",
+        "plan_choice_authorization",
+        "fact_sync",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume checkpoint",
+      "stage": 4,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_checkpoint_request",
+      "response_schema": "contract.schema.json#/$defs/resume_checkpoint_response",
+      "runtime_checks": [
+        "stable_work_capture",
+        "no_overwrite_human",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume check",
+      "stage": 4,
+      "effect": "audit",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_check_request",
+      "response_schema": "contract.schema.json#/$defs/resume_check_response",
+      "runtime_checks": [
+        "claim_snapshot",
+        "policy_rules",
+        "no_semantic_truth_claim",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume build",
+      "stage": 4,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_build_request",
+      "response_schema": "contract.schema.json#/$defs/resume_build_response",
+      "runtime_checks": [
+        "frozen_sources",
+        "restricted_engine",
+        "current_publish_cas",
+        "failed_attempt_is_business_result",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume inspect",
+      "stage": 4,
+      "effect": "audit",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_inspect_request",
+      "response_schema": "contract.schema.json#/$defs/resume_inspect_response",
+      "runtime_checks": [
+        "pdf_actual_hash",
+        "all_page_renders",
+        "no_visual_review_claim",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume review",
+      "stage": 4,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_review_request",
+      "response_schema": "contract.schema.json#/$defs/resume_review_response",
+      "runtime_checks": [
+        "source_pdf_same_version",
+        "all_pages_seen",
+        "review_resolution",
+        "two_page_rule",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "resume status",
+      "stage": 4,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/resume_status_request",
+      "response_schema": "contract.schema.json#/$defs/resume_status_response",
+      "runtime_checks": [
+        "actual_current_hash",
+        "fact_sync_progress",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "delivery export",
+      "stage": 5,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/delivery_export_request",
+      "response_schema": "contract.schema.json#/$defs/delivery_export_response",
+      "runtime_checks": [
+        "same_revision_build_reviews",
+        "adoption_exact_scope",
+        "adopted_requires_tex_pdf",
+        "export_inputs",
+        "fixed_file_set",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    },
+    {
+      "command": "delivery read",
+      "stage": 5,
+      "effect": "read",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/delivery_read_request",
+      "response_schema": "contract.schema.json#/$defs/delivery_read_response",
+      "runtime_checks": [
+        "fixed_set_availability",
+        "request_command_matches_cli",
+        "workspace_identity"
+      ]
+    }
+  ]
+}

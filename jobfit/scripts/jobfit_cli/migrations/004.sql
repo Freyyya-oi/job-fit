@@ -1,0 +1,7 @@
+CREATE TABLE resume_versions (resume_id TEXT NOT NULL, revision INTEGER NOT NULL, application_id TEXT NOT NULL, generation_id TEXT NOT NULL REFERENCES generations(generation_id), source_revision_id TEXT NOT NULL UNIQUE, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(resume_id,revision));
+CREATE TABLE resume_heads (resume_id TEXT PRIMARY KEY, revision INTEGER NOT NULL, application_id TEXT NOT NULL UNIQUE, FOREIGN KEY(resume_id,revision) REFERENCES resume_versions(resume_id,revision));
+CREATE TABLE resume_builds (build_id TEXT PRIMARY KEY, resume_id TEXT NOT NULL, revision INTEGER NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, FOREIGN KEY(resume_id,revision) REFERENCES resume_versions(resume_id,revision));
+CREATE TABLE resume_current (resume_id TEXT PRIMARY KEY REFERENCES resume_heads(resume_id), build_id TEXT NOT NULL REFERENCES resume_builds(build_id));
+CREATE TABLE resume_checks (check_id TEXT PRIMARY KEY, resume_id TEXT NOT NULL, revision INTEGER NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, FOREIGN KEY(resume_id,revision) REFERENCES resume_versions(resume_id,revision));
+CREATE TABLE resume_inspections (inspection_id TEXT PRIMARY KEY, build_id TEXT NOT NULL REFERENCES resume_builds(build_id), payload_json TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE resume_reviews (review_id TEXT PRIMARY KEY, build_id TEXT NOT NULL REFERENCES resume_builds(build_id), payload_json TEXT NOT NULL, created_at TEXT NOT NULL);

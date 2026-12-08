@@ -1,0 +1,275 @@
+{
+  "contract_version": "1.0.0",
+  "errors": [
+    {
+      "code": "INVALID_INPUT",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "REQUEST_ID_REUSED",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "APPROVAL_CONTENT_MISMATCH",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "NO_READABLE_PARSE",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "REPARSE_UNCHANGED_FAILURE",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "DEPENDENCY_CYCLE",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "DEPENDENCY_NOT_SATISFIED",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "CHANGE_CONFLICT",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "IDENTITY_REQUIRED",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "NEEDS_TEMPLATE",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "REFERENCE_MISMATCH",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "ANALYSIS_NOT_READY",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "PATH_OUTSIDE_ROOT",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "PATH_ROLE_MISMATCH",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "AMBIGUOUS_MAIN",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "MISSING_DEPENDENCY",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "POLICY_VIOLATION",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "ANCHOR_NOT_FOUND",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "ANCHOR_AMBIGUOUS",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "SNAPSHOT_MISMATCH",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "REVIEW_INCOMPLETE",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "MISSING_EXPORT_INPUT",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "ADOPTION_MISMATCH",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "FACT_SYNC_PENDING",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "AUTHORIZATION_REQUIRED",
+      "exit_code": 2,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "VERSION_CONFLICT",
+      "exit_code": 3,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "SOURCE_CHANGED",
+      "exit_code": 3,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "CURSOR_STALE",
+      "exit_code": 3,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "PLAN_STALE",
+      "exit_code": 3,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "PDF_SUPERSEDED",
+      "exit_code": 3,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "RESOURCE_NOT_FOUND",
+      "exit_code": 4,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "SNAPSHOT_NOT_FOUND",
+      "exit_code": 4,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "VERSION_NOT_FOUND",
+      "exit_code": 4,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "FILE_MISSING",
+      "exit_code": 4,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "FILE_CORRUPT",
+      "exit_code": 4,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "DB_BUSY",
+      "exit_code": 5,
+      "retryable": true,
+      "receipt_cache": "never"
+    },
+    {
+      "code": "IO_ERROR",
+      "exit_code": 5,
+      "retryable": true,
+      "receipt_cache": "never"
+    },
+    {
+      "code": "OUTCOME_UNKNOWN",
+      "exit_code": 5,
+      "retryable": true,
+      "receipt_cache": "never"
+    },
+    {
+      "code": "REPARSE_IN_PROGRESS",
+      "exit_code": 5,
+      "retryable": true,
+      "receipt_cache": "never"
+    },
+    {
+      "code": "BUILD_IN_PROGRESS",
+      "exit_code": 5,
+      "retryable": true,
+      "receipt_cache": "never"
+    },
+    {
+      "code": "OPERATION_IN_PROGRESS",
+      "exit_code": 5,
+      "retryable": true,
+      "receipt_cache": "never"
+    },
+    {
+      "code": "RECOVERY_REQUIRED",
+      "exit_code": 5,
+      "retryable": true,
+      "receipt_cache": "never"
+    },
+    {
+      "code": "SCHEMA_INCOMPATIBLE",
+      "exit_code": 6,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "WORKSPACE_MISMATCH",
+      "exit_code": 6,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    },
+    {
+      "code": "RUNTIME_UNAVAILABLE",
+      "exit_code": 6,
+      "retryable": false,
+      "receipt_cache": "deterministic_rejection_only"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{resume-style}[2026/10/14 Compact Chinese resume]
+\RequirePackage[a4paper,left=12.7mm,right=12.7mm,top=20bp,bottom=28bp,noheadfoot]{geometry}
+\RequirePackage{fontspec}
+\RequirePackage{xeCJK}
+\RequirePackage{xcolor}
+\RequirePackage{fontawesome5}
+\RequirePackage{graphicx}
+\RequirePackage[unicode]{hyperref}
+% 中英文和数字使用系统微软雅黑。
+\setmainfont[BoldFont={Microsoft YaHei Bold},AutoFakeSlant=0.2]{Microsoft YaHei}
+\setsansfont[BoldFont={Microsoft YaHei Bold},AutoFakeSlant=0.2]{Microsoft YaHei}
+\setmonofont[BoldFont={Microsoft YaHei Bold},AutoFakeSlant=0.2]{Microsoft YaHei}
+\setCJKmainfont[BoldFont={Microsoft YaHei Bold},AutoFakeSlant=0.2]{Microsoft YaHei}
+\setCJKsansfont[BoldFont={Microsoft YaHei Bold},AutoFakeSlant=0.2]{Microsoft YaHei}
+\setCJKmonofont[BoldFont={Microsoft YaHei Bold},AutoFakeSlant=0.2]{Microsoft YaHei}
+\setCJKfamilyfont{resume-title}[BoldFont={Microsoft YaHei Bold},AutoFakeSlant=0.2]{Microsoft YaHei}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\definecolor{accent}{HTML}{000000}
+\definecolor{secondary}{HTML}{444444}
+\definecolor{linkblue}{rgb}{0,0.31,0.565}
+\hypersetup{colorlinks=true,urlcolor=linkblue,linkcolor=linkblue,
+  pdftitle={Fictional Tech Resume Template},pdfauthor={Template Example}}
+\newcommand{\ResumeDate}[1]{{\normalfont\itshape\CJKfamily{resume-title}#1}}
+\newcommand{\ResumeLink}[2]{\href{#1}{\textbf{#2}\nobreak\hspace{.25em}%
+  \raisebox{.1ex}{\scalebox{.8}{\faExternalLink*}}}}
+\newcommand{\ProjectLink}[2]{\ResumeLink{#1}{\faGithub\enspace #2}}
+
+% 内容采用正常段落换行，没有把正文固定到页面坐标。
+% 外层各内容块独立控制间距，块内保留自然断行。
+\newcommand{\BodyFont}{\normalfont\fontsize{9}{13.343}\selectfont\lineskiplimit=0pt\lineskip=1pt}
+\newcommand{\EntryFont}{\normalfont\fontsize{9.5}{17}\selectfont}
+\newlength{\EntryIndent}
+\setlength{\EntryIndent}{2.5pt}
+% One-inch portrait: optional image path; empty means a 25 x 35 mm placeholder.
+\newcommand{\ResumePhotoFile}{}
+\newcommand{\ResumePhotoLabel}{Photo}
+\newcommand{\ResumePhoto}[1]{\renewcommand{\ResumePhotoFile}{#1}}
+\newcommand{\ResumePhotoBox}{%
+  \begingroup
+  \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.4pt}%
+  \ifx\ResumePhotoFile\empty
+    {\color{secondary}\fbox{%
+      \parbox[c][\dimexpr35mm-2\fboxrule\relax][c]{\dimexpr25mm-2\fboxrule\relax}{%
+        \centering\BodyFont\ResumePhotoLabel\\[4pt]25 × 35 mm}}}%
+  \else
+    \parbox[c][35mm][c]{25mm}{\centering
+      \includegraphics[width=25mm,height=35mm,keepaspectratio]{\ResumePhotoFile}}%
+  \fi
+  \endgroup}
+\newcommand{\ResumeHeaderBreak}{\\[4pt]}
+\newcommand{\ResumeHeader}[3]{%
+  \par\offinterlineskip
+  \hbox to \linewidth{%
+    \parbox[c][35mm][c]{\dimexpr\linewidth-31mm\relax}{%
+      \centering
+      {\color{accent}\sffamily\fontsize{21}{25}\selectfont #1\par}%
+      \vskip7pt
+      {\BodyFont\color{secondary}#2\par}%
+      \vskip7pt
+      {\BodyFont #3\par}}%
+    \hfill\ResumePhotoBox}%
+  \vskip6pt
+  \nointerlineskip}
+
+\NewDocumentCommand{\ResumeSection}{O{10.15pt}m}{%
+  \par\nointerlineskip
+  \vbox{%
+    \hbox{{\color{accent}\rmfamily\CJKfamily{resume-title}%
+      \fontsize{11}{12}\selectfont\bfseries #2}}%
+    \vskip4.56pt
+    {\color{accent}\hrule height .4pt width \linewidth}%
+    \vskip#1}%
+  \nointerlineskip}
+
+% [字号] 左侧文字、右侧日期。长标题自然换行，日期保留独立宽度。
+\NewDocumentCommand{\ResumeEntry}{O{9.5}mm}{%
+  \par\nointerlineskip
+  \setbox2=\vbox{\fontsize{#1}{17}\selectfont\CJKfamily{resume-title}\lineskiplimit=0pt\lineskip=1pt
+    \setbox0=\hbox{\ResumeDate{#3}}%
+    \noindent\hspace*{\EntryIndent}%
+    \parbox[t]{\dimexpr\linewidth-\EntryIndent-\wd0-12pt\relax}{\raggedright #2}%
+    \hfill\makebox[\wd0][r]{\ResumeDate{#3}}\par}%
+  \dimen0=\dimexpr\ht2+\dp2\relax
+  \ifdim\dimen0<11pt \vbox to 11pt{\unvbox2\vfil}\else\box2\fi
+  \vskip6pt\nointerlineskip}
+
+% 教育行：学校、专业、学历、起止时间。本硕各占一行，四列对齐。
+\newcommand{\ResumeEducation}[4]{%
+  \par\nointerlineskip
+  \vbox{\EntryFont\CJKfamily{resume-title}%
+    \hbox to \linewidth{%
+      \hskip\EntryIndent
+      \parbox[t]{.31\linewidth}{\raggedright\textbf{#1}}%
+      \parbox[t]{.25\linewidth}{\raggedright #2}%
+      \parbox[t]{.16\linewidth}{\raggedright #3}%
+      \hfil\ResumeDate{#4}}}%
+  \vskip5pt\nointerlineskip}
+
+\newcommand{\ResumeText}[1]{%
+  \par\nointerlineskip
+  \vbox{\BodyFont\leftskip=\EntryIndent\noindent #1\par}%
+  \vskip3.48pt\nointerlineskip}
+
+\newcommand{\ResumeItem}[1]{%
+  \par\nointerlineskip
+  \vbox{\BodyFont\leftskip=12pt\noindent
+    \llap{\makebox[12pt][c]{\textbullet\hspace{2.1pt}}}#1\par}%
+  \vskip\ResumeItemGapValue\nointerlineskip}
+
+% 二级项目符号：相对一级正文再向右 12pt，换行与二级正文对齐。
+\newlength{\SubItemIndent}
+\setlength{\SubItemIndent}{24pt}
+\newcommand{\ResumeSubItem}[1]{%
+  \par\nointerlineskip
+  \vbox{\BodyFont\leftskip=\SubItemIndent\noindent
+    \llap{\makebox[12pt][c]{-\hspace{2.1pt}}}#1\par}%
+  \vskip\ResumeItemGapValue\nointerlineskip}
+
+% jobfit:begin item_gap
+\newcommand{\ResumeItemGapValue}{3.93pt}
+% jobfit:end item_gap
+% jobfit:begin SectionGap
+\newcommand{\SectionGap}{\vskip7pt\nointerlineskip}
+% jobfit:end SectionGap
+% jobfit:begin ProjectGap
+\newcommand{\ProjectGap}{\vskip5pt\nointerlineskip}
+% jobfit:end ProjectGap
+\newcommand{\CompactItems}{\renewcommand{\BodyFont}{\normalfont\fontsize{9}{11}\selectfont\lineskiplimit=0pt\lineskip=1pt}}

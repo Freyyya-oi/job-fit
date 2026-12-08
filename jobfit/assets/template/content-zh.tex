@@ -1,0 +1,57 @@
+% !TeX root = resume-zh.tex
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% 本文件中的人物、学校、公司、项目与成果均为虚构示例。
+\ResumeSection{教育背景}
+% 按实际情况填写学校层次、专业、保研/在读状态及日期，不沿用参考图的个人信息。
+\ResumeEducation{硕士学校（学校层次）}{硕士专业}{硕士（在读）}{20XX.09 -- 20XX.06}
+\ResumeEducation{本科学校（学校层次）}{本科专业}{学士}{20XX.09 -- 20XX.06}
+\ResumeText{\textbf{平均学分绩点：}[待填写平均学分绩点]\qquad \textbf{专业排名：}[待填写专业排名]\qquad \textbf{英语水平：}[待填写英语水平]}
+\ResumeText{\textbf{相关课程：}课程名称（成绩）、课程名称（成绩）、课程名称（成绩）；注明所属学历阶段。}
+\ResumeText{\textbf{荣誉奖项：}奖学金名称、竞赛名称与获奖级别（年份）；按实际情况填写。}
+
+\SectionGap
+\ResumeSection{实习经历}
+% 入选实习必须保留公司、职位、产品线和起止时间；部门不能替代产品线。
+\ResumeEntry{\textbf{云栈科技}\quad 后端开发实习生\quad 任务平台产品线}{2025.06 -- 2025.09}
+\ResumeItem{\textbf{异步任务平台：}参与多租户任务服务开发，使用 Go、PostgreSQL 与 Redis 实现任务编排、状态查询和失败重试。}
+\ResumeSubItem{补充幂等键与指数退避机制；在每日 20 万次任务的回放测试中，重复执行率由 0.8\% 降至 0.1\% 以下。}
+\ResumeItem{\textbf{性能与可观测性：}通过慢查询分析与复合索引优化热点接口，在相同压测负载下，将 P95 延迟由 240 ms 降至 135 ms。}
+\ResumeSubItem{接入 OpenTelemetry 链路追踪与 Prometheus 指标，配置队列积压、任务超时和连接池饱和告警，并完善值班排查手册。}
+\ResumeItem{\textbf{交付协作：}独立完成任务取消接口的方案评审、实现与灰度发布，补充 26 个边界用例，参与每周代码评审和故障复盘。}
+\ProjectGap
+\ResumeEntry{\textbf{星湖软件}\quad 数据工程实习生\quad 分析平台产品线}{2024.07 -- 2024.09}
+\ResumeItem{\textbf{数据质量：}为 12 条每日批处理链路补充空值、唯一性和新鲜度检查，将质量校验纳入 Airflow 工作流。}
+\ResumeItem{\textbf{增量处理：}使用 Python 与 SQL 改造全量同步任务，加入水位线与回补机制，日常处理耗时由 48 分钟降至 19 分钟。}
+\ResumeSubItem{将原始数据、明细数据和指标聚合分层建模，统一时区与去重口径，支持迟到数据重跑，并为产品看板补充字段血缘说明。}
+
+\SectionGap
+\ResumeSection{项目经历}
+% 入选项目必须保留名称、性质和起止时间；作者/负责人不是项目类型。
+\ResumeEntry{\textbf{QueuePilot 分布式任务队列}\quad 个人项目\quad \ProjectLink{https://example.com/code/queuepilot}{queuepilot}}{2025.10 -- 2026.02}
+\ResumeItem{\textbf{系统设计：}以 Go 实现生产者、调度器与工作节点，支持延时任务、优先级队列、租约续期和失败任务隔离。}
+\ResumeSubItem{采用至少一次投递语义，以幂等处理避免业务重复写入；通过故障注入验证工作节点崩溃后的任务恢复。}
+\ResumeSubItem{在 4 核 8 GB 本地测试环境下，8 个工作节点处理吞吐达 3,200 tasks/s，调度 P95 延迟低于 80 ms。}
+\ResumeItem{\textbf{工程实践：}使用 Docker Compose 提供一键启动，编写集成测试与基准测试，并通过 GitHub Actions 自动执行检查。}
+\ResumeSubItem{以容器暂停、网络断连和重复投递模拟异常场景，验证租约回收、优雅停机与死信重放，记录关键设计取舍及复现实验步骤。}
+\ProjectGap
+\ResumeEntry{\textbf{TraceLens 服务日志检索平台}\quad 课程项目\quad \ResumeLink{https://example.com/demo/tracelens}{在线演示}}{2025.03 -- 2025.05}
+\ResumeItem{\textbf{检索服务：}使用 FastAPI、OpenSearch 与 React 搭建结构化日志查询界面，支持时间范围、服务名与错误码组合筛选。}
+\ResumeSubItem{实现基于角色的访问控制与敏感字段脱敏；使用 200 万条合成日志验证分页、聚合与查询结果一致性。}
+\ResumeItem{\textbf{质量保障：}补充 API 契约测试与浏览器端回归测试，将常见问题定位过程整理成可复用的排查手册。}
+\ResumeItem{\textbf{交互体验：}实现查询条件保存、分享链接与高亮定位，支持从聚合视图下钻到单条日志，保留筛选上下文，便于开发者复现跨服务错误并协作排查。}
+
+\SectionGap
+\ResumeSection{校园经历}
+\ResumeEntry{\textbf{学校部门 / 学生组织}\quad 所属中心或部门\quad 担任职务}{20XX.09 -- 20XX.06}
+\ResumeItem{\textbf{内容运营：}填写负责的平台、内容策划与发布工作，以及有依据的运营成果。}
+\ResumeItem{\textbf{活动协作：}填写参与组织的活动、本人承担的任务、协作范围与实际完成情况。}
+\ProjectGap
+\ResumeEntry{\textbf{学院 / 学生组织}\quad 所属部门\quad 担任职务}{20XX.09 -- 20XX.06}
+\ResumeItem{\textbf{组织与沟通：}填写活动组织、宣传运营或跨部门协调经历，说明本人贡献及成果。}
+
+\SectionGap
+\ResumeSection{专业技能}
+\ResumeItem{\textbf{语言与框架：}Go、Python、TypeScript、SQL；熟悉 FastAPI、React，能够阅读并维护 Java 服务。}
+\ResumeItem{\textbf{系统与工具：}Linux、Git、Docker、PostgreSQL、Redis、消息队列；了解服务监控与持续集成。}
+\ResumeItem{\textbf{协作与沟通：}具备英文技术文档阅读与设计文档写作能力；重视代码评审、问题复盘与接口约定。}

@@ -1,0 +1,23 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% 主文件：在 TeXworks 中编译此文件；正文见 content-zh.tex，样式见 resume-style.sty。
+\documentclass[a4paper,10pt]{article}
+\usepackage{resume-style}
+\definecolor{accent}{HTML}{000000}
+\renewcommand{\ResumePhotoLabel}{一寸照片}
+% 照片准备好后取消下一行注释，建议使用宽高比 5:7 的证件照。
+% \ResumePhoto{photo.jpg}
+\begin{document}
+% jobfit:begin identity
+\ResumeHeader
+  {林知远}
+  {意向岗位：后端开发 / 数据平台工程师}
+  {\faPhone\enspace +00 000 000 0000（微信同号）\quad
+   \faEnvelope\enspace \href{mailto:alex.lin@example.com}{alex.lin@example.com}\quad
+   \faGithub\enspace
+   \ResumeLink{https://example.com/alex-lin}{example.com/alex-lin}\ResumeHeaderBreak
+   \faGlobe\enspace 博客：[待填写博客链接]\quad
+   到岗时间：[待填写到岗时间]\quad MBTI：[待填写MBTI]}
+% jobfit:end identity
+\input{content-zh.tex}
+\end{document}

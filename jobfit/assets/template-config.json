@@ -1,0 +1,68 @@
+{
+  "main_file": "resume-zh.tex",
+  "source_files": [
+    "resume-zh.tex",
+    "content-zh.tex",
+    "resume-style.sty",
+    "LICENSE"
+  ],
+  "policy": {
+    "engine": "xelatex",
+    "main_file": "resume-zh.tex",
+    "page_size_mm": [
+      210,
+      297
+    ],
+    "margins": {
+      "left": {
+        "value": 12.7,
+        "unit": "mm"
+      },
+      "right": {
+        "value": 12.7,
+        "unit": "mm"
+      },
+      "top": {
+        "value": 20,
+        "unit": "bp"
+      },
+      "bottom": {
+        "value": 28,
+        "unit": "bp"
+      }
+    },
+    "parameters": [
+      {
+        "name": "item_gap",
+        "default": 3.93,
+        "min": 3,
+        "max": 5,
+        "unit": "pt",
+        "editable": true
+      },
+      {
+        "name": "SectionGap",
+        "default": 7,
+        "min": 6,
+        "max": 9,
+        "unit": "pt",
+        "editable": true
+      },
+      {
+        "name": "ProjectGap",
+        "default": 5,
+        "min": 4,
+        "max": 7,
+        "unit": "pt",
+        "editable": true
+      }
+    ],
+    "columns": [],
+    "max_pages": 2,
+    "second_page_threshold": {
+      "numerator": 2,
+      "denominator": 3,
+      "comparison": "strict_gt"
+    }
+  }
+}

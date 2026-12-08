@@ -1,0 +1,1 @@
+CREATE TABLE deliveries (delivery_id TEXT PRIMARY KEY, resume_id TEXT NOT NULL, revision INTEGER NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL, FOREIGN KEY(resume_id,revision) REFERENCES resume_versions(resume_id,revision));
