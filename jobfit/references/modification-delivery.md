@@ -2,7 +2,7 @@
 
 ## 局部修改
 
-修改、分页和最终交付均遵循[模板交付规则](template-delivery.md)。当前用户指令可调整原模板要求，保留具体依据；只复核受影响区域，不以模板忠实度恢复人工删除或覆盖已确认的人工修改。换模板时重新识别整份交付要求，不能沿用旧模板的槽位清单和审阅结论。
+按[模板交付规则](template-delivery.md)处理授权范围；换模板时重建交付依据。
 
 resume read 读取当前 work、claims、bindings、anchors。外部改动先 checkpoint，再重新读取目标锚点与哈希；checkpoint 会清除 claims，需按实际保留的内容重建映射。resume patch 携带 expected_revision、expected_manifest_hash 和每个锚点 expected_text_hash。SOURCE_CHANGED 或 ANCHOR_NOT_FOUND 时重读，不猜测重建，也不恢复用户删除的段落。
 
@@ -41,3 +41,5 @@ delivery export 指定 resume_id/revision/build_id/expected_pdf_hash、formats �
 adoption_ref 必须来自 user_text，宿主确认原话明确对应当前展示的源版本、build 与 PDF hash；工具把其与精确版本一起登记。采用前 source/check、build/inspect、content/layout review 必须一致且通过。preview 可以保留待修问题，README 会显示检查状态。可选 Markdown 需给实际文件指纹。
 
 交付时给出岗位成品目录链接，并标明主 TeX、正文和 PDF 文件名；旧项目按实际登记位置给链接。用户说“采用这版”即可，宿主从当前预览取得核验字段。每次更新沿用同一组路径，用户可用 Git 自行留档。旧交付回执只用于核对操作，源码变化或 PDF 被替换时重新检查当前结果。
+
+人工改动的意图会影响续改而用户未说明时，简述候选解释并确认；明确填写直接保留。工具的 affected_anchor_ids 仅覆盖已登记引用，事实同步仍需核查全稿语义关联。所有影响 PDF 的修改均重编译并查看全部页面；赞许或构建成功不等于采用。adopted 与 needs_fill 独立，有占位时称“已交付、待填写”。
