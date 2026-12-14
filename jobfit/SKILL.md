@@ -17,6 +17,8 @@ description: 整理和维护用户的求职经历与档案，结合具体岗位 
 | --- | --- |
 | 录入、补充或纠正事实 | [录入流程](references/ingestion.md)、[录入工具](references/ingestion-operations.md) |
 | 按 JD 首次生成 | [生成流程](references/generation.md)、[只读数据库](references/database-reading.md) |
+| 生成取数与上下文控制 | [上下文策略](references/context-policy.md)、[只读数据库](references/database-reading.md) |
+| 首次/非首次生成与基础模板复用 | [基础模板复用](references/base-reuse.md) |
 | 理解绑定模板 | [模板交付](references/template-delivery.md)；默认模板槽位见[内容契约](references/content-contract.md) |
 | 选材、写作与逐条审阅 | [选材与表达](references/selection-writing.md)；遇到表达疑难再读[正反例](references/writing-examples.md) |
 | TeX 操作、编译和全页验收 | [预览检查](references/preview.md) |

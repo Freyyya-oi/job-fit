@@ -4,6 +4,10 @@
 
 宿主须能读写文件、执行命令并查看 PDF 页面。录入使用现有 Python 环境和两个业务工具；生成只读查询数据库并直接操作 TeX/PDF，查询方法见[数据库读取](database-reading.md)。不为每次生成调用 workspace status 或初始化工作区。
 
+## 命令与 shell
+
+Windows 宿主默认使用 PowerShell，不使用 bash 语法。文件列举用 `Get-ChildItem -Force`，文本检索用 `Get-ChildItem -Recurse -File | Select-String -Pattern`。多行 Python 查询先写入项目根 `.data/tmp/` 下的临时脚本再执行，避免命令内嵌套引号；必要时经标准输入或临时文件传参。
+
 录入入口：
 
 ```text
