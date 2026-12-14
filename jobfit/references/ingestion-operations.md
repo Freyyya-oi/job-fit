@@ -48,7 +48,7 @@ data 可包含 sources 与 drafts；均省略时生成当前只读视图，用�
 }
 ```
 
-返回 review_id、review_fingerprint、完整 drafts、display、sources 解析状态和 context_path。requires_user_response=true 时按[录入流程的展示顺序](ingestion.md#2-提交审核)，先发送完整候选的对话正文，再调用宿主交互工具请求确认；没有交互工具则在正文后提问并结束当前轮等待。display 是完整字段底稿，宿主可转为业务语言，但不能隐藏拟提交内容；工具返回本身不代表用户已经看到候选。
+返回 review_id、review_fingerprint、完整 drafts、display、sources 解析状态和 context_path。requires_user_response=true 时按[录入流程的展示顺序](ingestion.md#2-提交审核)，直接把完整候选输出为最终可见回复，附普通文字形式的确认/修改/暂不保存引导，然后结束当前回复；不要调用宿主交互工具、创建挂起确认或继续 commit。display 是完整字段底稿，宿主可转为业务语言，但不能隐藏拟提交内容；工具返回本身不代表用户已经看到候选。
 
 context_path 是项目根相对路径，内容含当前确认经历、档案、候选、拒绝记录和原文块。只通过宿主文件工具按需读取/搜索，不编辑该视图。它是可重建的读取产物，不是事实的另一个可编辑副本。重放请求可刷新视图；审核包仍绑定当时的候选版本。
 

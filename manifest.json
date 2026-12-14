@@ -6,8 +6,8 @@
       "bytes": 1077
     },
     "SKILL.md": {
-      "sha256": "3876631a63e497724f9380c8d326d52373dfee1ffe8ee2562a43a84e7503a3f6",
-      "bytes": 2806
+      "sha256": "a3debafde98b0a1021436d1cf79147a5c47220a58b44854a9cde34527de394b8",
+      "bytes": 2881
     },
     "assets/PROVENANCE.md": {
       "sha256": "b42c7f00965011386ad6a1bb564a15bb7e3784ae0b382ee8df1559e3bac7a4be",
@@ -46,12 +46,12 @@
       "bytes": 8784
     },
     "references/ingestion-operations.md": {
-      "sha256": "972fbc7102d6870bf64073a20008fbd188f98cdb82d14f903cf2b1ecddc16c4a",
-      "bytes": 6954
+      "sha256": "1e8374af19074281a3d70d458e56153931ee07b80dd627dcb6d00f32417919be",
+      "bytes": 7014
     },
     "references/ingestion.md": {
-      "sha256": "4e0c0f2470715ce4af6c7550ebdef67fa8e02f2867571d47afc335f9b914bd6a",
-      "bytes": 8485
+      "sha256": "24eb6e675a01efb7c77c02465f3f9ebd7cb3ddef6bc9396427247ab2d70e8ee9",
+      "bytes": 8637
     },
     "references/modification-delivery.md": {
       "sha256": "f6abf7a44efce11504e8369a60a39322041acdb6c7559593cf8d27a69b0708d7",
