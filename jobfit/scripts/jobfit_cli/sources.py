@@ -1,12 +1,12 @@
 """Immutable raw input and versioned parsing, without model calls."""
 import io
 import os
-from contextlib import closing, nullcontext, contextmanager
+from contextlib import closing, nullcontext
 from datetime import datetime, timedelta, timezone
 from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 
-from .ingestion_common import dump, load, norm, page
+from .ingestion_common import dump, load
 from .protocol import Fault, digest, fingerprint, payload_hash, success, validate
 from .store import now, receipt, replay, transaction
 from .workspace import new_id
@@ -78,23 +78,6 @@ class Sources:
     def __init__(self, ws):
         self.ws = ws
 
-    @contextmanager
-    def gate(self, req):
-        gate = self.ws.gate()
-        try:
-            gate.__enter__()
-        except Fault as exc:
-            if exc.code == 'DB_BUSY' and req['command'] == 'source reparse':
-                with closing(self.ws.db(readonly=True)) as db:
-                    row = db.execute("SELECT 1 FROM parse_attempts WHERE source_id=? AND status='running'", (req['data']['source_id'],)).fetchone()
-                if row:
-                    raise Fault('REPARSE_IN_PROGRESS', 'A live parser holds the workspace gate') from exc
-            raise
-        try:
-            yield
-        finally:
-            gate.__exit__(None, None, None)
-
     def raw(self, db, sid):
         row = db.execute('SELECT * FROM sources WHERE source_id=?', (sid,)).fetchone()
         if not row:
@@ -117,10 +100,10 @@ class Sources:
         limitations = load(parsed['limitations_json']) if parsed else (load(attempt['error_json']) if attempt and attempt['error_json'] else [])
         return dict(source_id=sid, duplicate=duplicate, parse_status=parsed['status'] if parsed else (attempt['status'] if attempt and attempt['status'] == 'failed' else 'pending'),
                     parse_revision=revision, limitations=limitations,
-                    can_reparse=True, latest_attempt_id=attempt['attempt_id'] if attempt else None,
+                    latest_attempt_id=attempt['attempt_id'] if attempt else None,
                     latest_attempt_status=attempt['status'] if attempt else None)
 
-    def run_parse(self, db, req, sid, expected, options, override=False):
+    def run_parse(self, db, req, sid, expected, options):
         raw, suffix = self.raw(db, sid)
         config = parser_config(suffix, options)
         key = fingerprint(dict(raw=digest(raw), config=config))
@@ -128,14 +111,9 @@ class Sources:
         current = state['current_parse_revision'] or 0
         if current != expected:
             raise Fault('VERSION_CONFLICT', 'Parse revision changed')
-        prior = db.execute('SELECT * FROM parse_attempts WHERE source_id=? AND input_fingerprint=? ORDER BY rowid DESC LIMIT 1', (sid, key)).fetchone()
-        if prior and prior['status'] == 'failed' and not override:
-            raise Fault('REPARSE_UNCHANGED_FAILURE', 'Unchanged deterministic parser failure; repair dependency/options or explicitly override')
         token, aid = new_id('lease'), new_id('attempt')
         expiry = (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat().replace('+00:00', 'Z')
         with transaction(db):
-            if req['command'] == 'source reparse' and not db.execute('SELECT 1 FROM file_operations WHERE request_id=?', (req['request_id'],)).fetchone():
-                self.ledger(db, req, sid, dict(request=req, source_id=sid), 'source_reparse')
             # Exclusive OS workspace gate proves a prior process has exited;
             # fence its token immediately instead of waiting ten minutes.
             db.execute("UPDATE parse_attempts SET status='interrupted' WHERE source_id=? AND status='running'", (sid,))
@@ -167,11 +145,9 @@ class Sources:
                 revision = current
             db.execute('UPDATE parse_attempts SET status=?,result_revision=?,error_json=? WHERE attempt_id=? AND lease_token=?',
                 (status, revision, dump(limitations) if status == 'failed' else None, aid, token))
-            data = dict(attempt_id=aid, status=status, parse_revision=revision)
-            if req['command'] == 'source import':
-                data = self.result(db, sid, False)
+            data = self.result(db, sid, False)
+            validate(data, 'SourceImportResult')
             response = success(req, data)
-            validate(response, req['command'].replace(' ', '_') + '_response')
             receipt(db, req, response)
             db.execute("UPDATE file_operations SET state='registered',updated_at=? WHERE request_id=?", (now(), req['request_id']))
         self.ws.hook('source_commit')
@@ -183,8 +159,10 @@ class Sources:
             (oid, req['request_id'], payload_hash(req), kind, sid, 'staging', dump(desc), '{}', None, None, None, now(), now()))
         return oid
 
-    def write(self, req, held=False):
-        with (nullcontext() if held else self.gate(req)), closing(self.ws.db()) as db:
+    def import_source(self, req, held=False):
+        """Internal source persistence; the public caller is ingestion review/commit."""
+        validate(req['data'], 'SourceInput')
+        with (nullcontext() if held else self.ws.gate()), closing(self.ws.db()) as db:
             old = replay(db, req)
             if old:
                 return old
@@ -192,12 +170,10 @@ class Sources:
             if stopped:
                 raise Fault('RECOVERY_REQUIRED', 'Source operation was quarantined; do not resume its original request')
             d = req['data']
-            if req['command'] == 'source reparse':
-                return self.run_parse(db, req, d['source_id'], d['expected_parse_revision'], d['parser_options'], bool(d.get('retry_override')))
             event = db.execute('SELECT source_id FROM source_imports WHERE request_id=?', (req['request_id'],)).fetchone()
             if event:
                 state = db.execute('SELECT current_parse_revision FROM source_state WHERE source_id=?', (event[0],)).fetchone()
-                return self.run_parse(db, req, event[0], state[0] or 0, {}, True)
+                return self.run_parse(db, req, event[0], state[0] or 0, {})
             prior = db.execute("SELECT * FROM file_operations WHERE request_id=? AND kind='source_import'", (req['request_id'],)).fetchone()
             if prior:
                 desc = load(prior['manifest_json'])
@@ -261,7 +237,7 @@ class Sources:
                 db.execute('INSERT INTO source_state VALUES(?,NULL,NULL)', (sid,))
                 db.execute('INSERT INTO source_imports VALUES(?,?,?,?,?,?)', (new_id('import'), sid, req['request_id'], d['title'], Path(d['path']).name if d['kind'] == 'file' else None, now()))
             self.ws.hook('source_registered')
-            return self.run_parse(db, req, sid, 0, {}, True)
+            return self.run_parse(db, req, sid, 0, {})
 
     def inspect(self, oid):
         with closing(self.ws.db(readonly=True)) as db:
@@ -280,7 +256,7 @@ class Sources:
             active = row['state'] not in ('registered', 'quarantined')
             return dict(operation_id=oid, original_request_id=row['request_id'], kind=row['kind'], state=row['state'],
                 expected_state_hash=fingerprint(dict(row=row, files=files)), recoverable=active,
-                actions=['resume', 'quarantine'] if active else [], files=files, limitations=[])
+                actions=(['quarantine'] if row['kind'] == 'source_reparse' else ['resume', 'quarantine']) if active else [], files=files, limitations=[])
 
     def recover(self, req):
         with self.ws.gate(), closing(self.ws.db()) as db:
@@ -297,7 +273,7 @@ class Sources:
             row = db.execute('SELECT * FROM file_operations WHERE operation_id=?', (d['operation_id'],)).fetchone()
             original = load(row['manifest_json'])['request']
             if d['action'] == 'resume':
-                self.write(original, held=True)
+                self.import_source(original, held=True)
             else:
                 with transaction(db):
                     db.execute("UPDATE file_operations SET state='quarantined',updated_at=? WHERE operation_id=?", (now(), d['operation_id']))
@@ -308,37 +284,3 @@ class Sources:
             with transaction(db):
                 receipt(db, req, response)
             return response
-
-    def read(self, req):
-        d = req['data']
-        with closing(self.ws.db(readonly=True)) as db:
-            db.execute('BEGIN')
-            if req['command'] == 'source read':
-                self.raw(db, d['source_id'])
-                rev = d.get('parse_revision') or db.execute('SELECT current_parse_revision FROM source_state WHERE source_id=?', (d['source_id'],)).fetchone()[0]
-                if not rev:
-                    raise Fault('NO_READABLE_PARSE', 'Source has no readable parse')
-                parsed = db.execute('SELECT * FROM source_parses WHERE source_id=? AND parse_revision=?', (d['source_id'], rev)).fetchone()
-                if not parsed:
-                    raise Fault('VERSION_NOT_FOUND', 'Parse version not found')
-                rows = db.execute('SELECT * FROM source_blocks WHERE source_id=? AND parse_revision=? ORDER BY rowid', (d['source_id'], rev)).fetchall()
-            else:
-                rows = db.execute('SELECT b.* FROM source_blocks b JOIN source_state s ON b.source_id=s.source_id AND b.parse_revision=s.current_parse_revision ORDER BY b.source_id,b.rowid').fetchall()
-                if d.get('source_ids'):
-                    for sid in d['source_ids']:
-                        self.raw(db, sid)
-                    rows = [r for r in rows if r['source_id'] in d['source_ids']]
-                for sid in {r['source_id'] for r in rows}:
-                    self.raw(db, sid)
-            items = [dict(source_id=r['source_id'], parse_revision=r['parse_revision'], block_id=r['block_id'], locator=load(r['locator_json']), text=r['text']) for r in rows]
-            if d.get('block_ids'):
-                if not set(d['block_ids']) <= {b['block_id'] for b in items}:
-                    raise Fault('REFERENCE_MISMATCH', 'Requested block missing')
-                items = [b for b in items if b['block_id'] in d['block_ids']]
-            if 'keywords' in d:
-                items = [b for b in items if (any if d['match_mode'] == 'any' else all)(norm(t) in norm(b['text']) for t in d['keywords'])]
-            result = page(items, d, fingerprint(items))
-            if req['command'] == 'source read':
-                result.update(source_id=d['source_id'], parse_revision=rev, limitations=load(parsed['limitations_json']))
-                result['latest_attempt_status'] = self.result(db, d['source_id'], False)['latest_attempt_status']
-            return success(req, result)

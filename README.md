@@ -26,9 +26,9 @@
 
 2. 在 Codex、Antigravity 这类支持 Agent Skills 的 AI 编程工具中新建一个求职工作区。首次使用时，在对话框中输入：
 
-  > 请使用 $jobfit 检查依赖，在当前文件夹初始化求职工作区，并登记随包提供的默认简历模板。
+  > 请使用 $jobfit 检查依赖，在当前文件夹初始化求职工作区。生成简历时使用随包提供的默认模板。
 
-目前已在 Windows 验证。运行需要 Python 3.11+ 和安装包列出的 Python 依赖，生成并检查 PDF 还需要 XeLaTeX、Poppler 和系统微软雅黑。详细命令见[运行环境说明](jobfit/references/runtime.md)。
+当前运行环境为 Windows。录入需要 Python 3.11+ 和安装包列出的 Python 依赖；生成由宿主直接读取数据库、编辑文件、调用 XeLaTeX 并查看 PDF，默认模板需要系统微软雅黑。PDF 查看使用宿主能力，不强制依赖 Poppler。不同 JD 各用独立目录，简历历史由用户自行管理。详细命令见[运行环境说明](jobfit/references/runtime.md)。
 
 ## 快速上手
 
@@ -40,7 +40,7 @@
 
 > 事实确认无误/xxx处有误，请修改
 
-**第三步，发送目标 JD，生成简历。** 确认经历后，把公司、岗位和招聘原文一起发给宿主，等待简历生成。
+**第三步，发送目标 JD，生成简历。**确认经历后，把公司、岗位和招聘原文一起发给宿主，等待简历生成。
 
 > 这是目标岗位JD，生成一份简历
 
@@ -75,9 +75,9 @@ Tailoring your resume can help it get past the initial screening. But rewriting 
 1. Download `jobfit-<version>.zip` from [GitHub Releases](https://github.com/Freyyya-oi/job-fit/releases). Extract it and place the entire `jobfit/` folder in your host’s skills directory. The entry point is `jobfit/SKILL.md`.
 2. Open a workspace for your job search in an AI coding tool that supports Agent Skills, such as Codex or Antigravity. On first use, enter this prompt in the chat:
 
-   > Use `$jobfit` to check dependencies, initialize my job-search workspace in the current folder, and register the bundled default resume template.
+   > Use `$jobfit` to check dependencies and initialize my job-search workspace in the current folder. Use the bundled default template when generating resumes.
 
-Job-fit has been tested on Windows. It requires Python 3.11+ and the Python dependencies listed in the package. Generating and checking the PDF also requires XeLaTeX, Poppler, and the Microsoft YaHei system font. [Runtime setup and commands](jobfit/references/runtime.md)
+The current runtime environment is Windows. Ingestion requires Python 3.11+ and the listed Python dependencies. For generation, the host reads SQLite, edits files, runs XeLaTeX and views the PDF directly; the default template needs Microsoft YaHei. Poppler is optional when the host can view PDFs. Each JD has its own folder; resume history is managed by the user. [Runtime setup and commands](jobfit/references/runtime.md)
 
 ### Quick start
 

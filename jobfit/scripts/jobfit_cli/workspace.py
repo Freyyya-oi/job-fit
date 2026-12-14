@@ -32,13 +32,13 @@ class Workspace:
         key = digest(self.relative.encode()).split(":")[1]
         return lock(self.paths, ".data/stage-locks/" + key + ".lock")
 
-    def write_json(self, member, value):
+    def write_json(self, member, value, pretty=False):
         target = self.path(member)
         target.parent.mkdir(parents=True, exist_ok=True)
         temp_member = member + ".tmp-" + uuid.uuid4().hex
         temp = self.path(temp_member)
         with open(temp, "xb") as f:
-            f.write(canonical(value))
+            f.write(json.dumps(value, ensure_ascii=False, indent=2).encode('utf-8') if pretty else canonical(value))
             f.flush()
             os.fsync(f.fileno())
         self.path(member)
@@ -95,10 +95,10 @@ class Workspace:
                 if not p.is_file() or digest(p.read_bytes()) != row[1]:
                     broken.append("source_missing_or_corrupt")
             if meta['schema_version'] >= 3:
-                from .templates import members
+                from .resources import template_members
                 for row in db.execute('SELECT payload_json FROM template_versions'):
                     try:
-                        members(self, strict_load(row[0].encode())['manifest'])
+                        template_members(self, strict_load(row[0].encode())['manifest'])
                     except Fault:
                         broken.append('template_missing_or_corrupt')
         return dict(workspace_id=meta["workspace_id"], schema_version=meta["schema_version"], data_root=self.relative,

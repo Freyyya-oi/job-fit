@@ -1,21 +1,17 @@
 {
-  "candidate": "0.1.0-rc.11",
+  "candidate": "0.1.0-rc.12",
   "files": {
     "LICENSE": {
       "sha256": "b522d4e78401a2126d9350766c17a80c9b9c8272853c061aa7e65b1ef24f3cdc",
       "bytes": 1077
     },
     "SKILL.md": {
-      "sha256": "47848c668d9b67458ff9f12f8a377b9586e4ae5c8760ddcb8cd8818d3c0bd918",
-      "bytes": 2316
+      "sha256": "f77cab811b7eb36c0fafaa46c76dbedf35f55e4fbfc8bedde4037685b6f8e99a",
+      "bytes": 2811
     },
     "assets/PROVENANCE.md": {
       "sha256": "b42c7f00965011386ad6a1bb564a15bb7e3784ae0b382ee8df1559e3bac7a4be",
       "bytes": 333
-    },
-    "assets/template-config.json": {
-      "sha256": "2ff65a36cfd41b49fda21a892d5a9a5ee9aad3dbf4b9a7fc47b6ac2bee85be3f",
-      "bytes": 1202
     },
     "assets/template/LICENSE": {
       "sha256": "571fee5476b1745e37506845b872d3095d7d65eaba635fe489ed74fc65321aa5",
@@ -34,116 +30,100 @@
       "bytes": 977
     },
     "references/content-contract.md": {
-      "sha256": "887acbe14274350cbc1a58600145552d7254811b0467cf4f403f6e53dcbacfe9",
-      "bytes": 8657
+      "sha256": "8435d25d7982ff74d9fef2130ba39f137cad1894f0b93f972aebc3a08e82f111",
+      "bytes": 8697
     },
-    "references/generation-operations.md": {
-      "sha256": "f66fa062a6821b5b26090386df419ff8c04f994cc891ec72d98b03ec9e7125b5",
-      "bytes": 2913
+    "references/database-reading.md": {
+      "sha256": "fb4611d94ff80a21188db7e61fe1b613b5f0dcb285a5838ec42792dd7768896c",
+      "bytes": 4699
     },
     "references/generation.md": {
-      "sha256": "8f866e13375c519ead3b4d21c708107c25b60125c40a089cdcc1c8a10865190a",
-      "bytes": 6167
+      "sha256": "fec0a9c32b11df6d4866ccdf879048479c57e9ca781be044dc1f9aaa1d2407b3",
+      "bytes": 3588
     },
     "references/ingestion-content.md": {
-      "sha256": "54b0c5a18bd7379e2029ba98bcab7618464eeea418f7602b362056fe06307f3f",
-      "bytes": 4224
+      "sha256": "e77c2f9810dafde5e78c828f2b500b17ccf725574e03d3091a54351d88c3e8be",
+      "bytes": 4309
     },
     "references/ingestion-operations.md": {
-      "sha256": "ca92e03b89de0fa347db46915f8e14ff2c142e91a6c206b6a44dfe9b5bbb638b",
-      "bytes": 3511
+      "sha256": "10f4db527724838f896b2ec5ac25f1f0ddf64493d399e84c21824396013f07ae",
+      "bytes": 6353
     },
     "references/ingestion.md": {
-      "sha256": "9c4eeda65d4c58498edf9363c24908a8d99fa163f12c2e9121fda7ecaa762925",
-      "bytes": 8286
+      "sha256": "27698c3e7e23c3b0d38d6cbc6e5c3f12fe58ccf9b982ac82ce7f9be0058a3103",
+      "bytes": 6337
     },
     "references/modification-delivery.md": {
-      "sha256": "8209f599b9c19b1f41b8a9dcb1e143700e227310c8155d3c78dc6fdc2962f87b",
-      "bytes": 5346
+      "sha256": "f6abf7a44efce11504e8369a60a39322041acdb6c7559593cf8d27a69b0708d7",
+      "bytes": 2454
     },
     "references/preview.md": {
-      "sha256": "b35f19a3e3813aebee4f58181e847a2cd074418fda52c3aa16896cc7a27d3497",
-      "bytes": 7544
+      "sha256": "c47185a088e8a4c240f6deb909df8bf0bb643f08dab7f72319f6d34901284936",
+      "bytes": 2611
     },
     "references/runtime-maintenance.md": {
-      "sha256": "837e191f6b2c8c2a4a3da1d6687b84d227933d5308603479a120a984c73aa0b7",
-      "bytes": 2583
+      "sha256": "75644f97f8413e4e484369516409b6532c3668ac0803588a62de84ea1fdcd780",
+      "bytes": 2232
     },
     "references/runtime.md": {
-      "sha256": "e1bda6e7e861f703e664e9f737e5507d53b94edc2f76b59e545071aa482fa00f",
-      "bytes": 1558
+      "sha256": "a84c2fe017ebb791b539a5a61767d1d7b4844c8676341800c547cafc1236c5e4",
+      "bytes": 1437
     },
     "references/selection-writing.md": {
-      "sha256": "6459b96379ea2acc24bd61c9221008dd276cf2850fdb3979069494a0fe72bc31",
-      "bytes": 6146
+      "sha256": "d9dd157d42b85cb37a6343371be5c351eb5b00dd2caff2d251cbe9f0cc5fbee0",
+      "bytes": 9134
     },
     "references/template-delivery.md": {
-      "sha256": "5207d21181c277c122481264b30daa89201e307e2149320eaff2938367153911",
-      "bytes": 5669
+      "sha256": "3299de59a8272d8f49f3c160c68bbe3d77f65b774f84e12f17928905e5df1f74",
+      "bytes": 5526
     },
     "references/writing-examples.md": {
-      "sha256": "39080647bd3a0190cf5955678b5f4300582a5cf2c6bd6e8b567fc8a75953ee6f",
-      "bytes": 5716
+      "sha256": "5156789a909c7389520220718e4b4030cb2102c4f274c7dd77ff24717c841f48",
+      "bytes": 7704
     },
     "scripts/jobfit.py": {
-      "sha256": "819291c218e2898bed0818423b4f916a66ea863e81d0f5462b4518f49eeb9b1c",
-      "bytes": 6690
+      "sha256": "065fb3e639c50fb1bea7e9dd0c9060c660844f80818a0d77e49d5aed268fac68",
+      "bytes": 5957
     },
     "scripts/jobfit_cli/__init__.py": {
       "sha256": "b4c223a12358fdad0f3eef9d824cf4161fff3ff1328f2f6ffc783a84ad39ac38",
       "bytes": 94
     },
     "scripts/jobfit_cli/__main__.py": {
-      "sha256": "76e22b253cf4e44a71702829e33e5c83e5ed69a7f5c9b142ed33ef8736649485",
-      "bytes": 2569
+      "sha256": "5f33dfd52e0b26d006d73c59c79612a23e0515256e745b0f37f720c27d85520c",
+      "bytes": 2772
     },
     "scripts/jobfit_cli/app.py": {
-      "sha256": "30f31f8d4f11ea665d622659a762fcbdc0d347c25e7f8466179998105a42d62b",
-      "bytes": 5890
-    },
-    "scripts/jobfit_cli/artifacts.py": {
-      "sha256": "215fe5d3ad7ca4bca6167a1e9607cb0e0ba79f73e788d52af866d4e04f7896e6",
-      "bytes": 3853
-    },
-    "scripts/jobfit_cli/builds.py": {
-      "sha256": "2c5c7d9a36d2e8205b920d651386bb5ed21c7f567c165b060ecf863e3741f37f",
-      "bytes": 30377
+      "sha256": "7f61539f1c818736a7c132f5c2dd2a5a702f8dd38d1cc501f49d5054355a0eec",
+      "bytes": 4910
     },
     "scripts/jobfit_cli/changes.py": {
       "sha256": "a665b9ee803479650740559a9253837223f826dddba1775d39e412882d3a426a",
       "bytes": 15266
     },
     "scripts/jobfit_cli/contracts/v1/commands.json": {
-      "sha256": "1caedf0dd81ccc4ed28a923b7bf296f8c0983137fd17e8206e9db90941ca3347",
-      "bytes": 24666
+      "sha256": "39411906af2e878077f488502374106cad5111a794f9bd8708314bc545b6fca5",
+      "bytes": 5703
     },
     "scripts/jobfit_cli/contracts/v1/contract.schema.json": {
-      "sha256": "50eef286a46548c6c6800a1bb1514b3d90c7f0286d6b2649fe53700a018cfd66",
-      "bytes": 536620
+      "sha256": "409469a61da4022fd09df9a92859d091f0367176ec3b0b8026b01807ad66b956",
+      "bytes": 241704
     },
     "scripts/jobfit_cli/contracts/v1/errors.json": {
-      "sha256": "14c6239322867903168db460e026f59cd1b8e2a7b7c088456dd08ad3351d11bf",
-      "bytes": 6890
-    },
-    "scripts/jobfit_cli/deliveries.py": {
-      "sha256": "b2854e221fce5a964a7e3f6d059c0189a30535f5533520eb370a2559c4c5f9b3",
-      "bytes": 11920
+      "sha256": "63442ae3fa599c795ad55a2ee7b83412348e2d9d28b7190efde8a73b7bdf9ee0",
+      "bytes": 3800
     },
     "scripts/jobfit_cli/drafts.py": {
-      "sha256": "10619cd9d0a8754c0c96a69975c93998f0d5a30c4552531d3d96d1dbd596eb07",
-      "bytes": 22753
-    },
-    "scripts/jobfit_cli/generation.py": {
-      "sha256": "01cde0f8d2c7bb0a6358e397ab77174ce96764ff2ff8cbed85a420fe4b32cc62",
-      "bytes": 17336
-    },
-    "scripts/jobfit_cli/ingestion.py": {
-      "sha256": "b666ffefa2b947a898918ad3c83a4bcafd1b4ebaba3fd1b97c56bbb79dc8480c",
-      "bytes": 2264
+      "sha256": "66512dcc151f448782694ad0baabaa5e390c5d9fdc6defe31fc1513ed3d6036b",
+      "bytes": 21105
     },
     "scripts/jobfit_cli/ingestion_common.py": {
-      "sha256": "bb27ce8f6d5e2225031cd2e7bb27e12dac1a2ab3baed15b4bdb53ce51216116d",
-      "bytes": 2683
+      "sha256": "d3c468efb4d77290bf34df8af9e7815b1ae054f880d354e7646ce664b6aa0f55",
+      "bytes": 1771
+    },
+    "scripts/jobfit_cli/ingestion_review.py": {
+      "sha256": "41276517e899a9d7ec3454e79d2d256e200df6c18c4d25a266bce684d1f608e5",
+      "bytes": 14964
     },
     "scripts/jobfit_cli/migrations/001.sql": {
       "sha256": "50f6dd26ac61fe7711bce8be64cd6caaa1303c6cb1e0c5c0500459155adfbe5a",
@@ -169,13 +149,13 @@
       "sha256": "56bd678309eb0bed4946a8fa0f2eb590de312d3f0e5522f611d2bdcbec8444a9",
       "bytes": 966
     },
-    "scripts/jobfit_cli/modifications.py": {
-      "sha256": "82b9ced00d07dbfb6192348f18c7d898c0b9ae629a74218d8a99cfcaaea0aa48",
-      "bytes": 8993
+    "scripts/jobfit_cli/migrations/007.sql": {
+      "sha256": "a15f721c40bf4644230f4bd7ee5e755bd80dcf477ed03159285033ac7674c896",
+      "bytes": 1710
     },
     "scripts/jobfit_cli/operations.py": {
-      "sha256": "cbff77170609c17503fd6d3f1802d376a853929d16b97c3e5254e2baa676b2ec",
-      "bytes": 28583
+      "sha256": "c0f9b7c861f225d91d3afbc70121e998f0d543c2b7065b8d2dc950aebf6d97ab",
+      "bytes": 27701
     },
     "scripts/jobfit_cli/paths.py": {
       "sha256": "3b796270e01effb6c20e9e99d6b689da23d3ca251f7b922855334ccce67948bd",
@@ -186,48 +166,32 @@
       "bytes": 3933
     },
     "scripts/jobfit_cli/resources.py": {
-      "sha256": "62405ad345697212a2770db35292f125e76a0dcfea5c3feff4f5c171e36d5e71",
-      "bytes": 8390
-    },
-    "scripts/jobfit_cli/resume_quality.py": {
-      "sha256": "26b967be6293f9e6e93423769ec0a26cfb7107e23e3a1daf1fe54a2551931a65",
-      "bytes": 10620
-    },
-    "scripts/jobfit_cli/resumes.py": {
-      "sha256": "de3b044f0034acaf26e7c4801f473a52c53ce7f13a6bcd5cbb14c682acead275",
-      "bytes": 25147
+      "sha256": "3a3d9d7a3cbe69b0324f030908c558f1cb463be12b638a0aaf310c0bd5bd6ab8",
+      "bytes": 4703
     },
     "scripts/jobfit_cli/sources.py": {
-      "sha256": "027da8e5131722787243d95efe99b1bd525e8f6103ef43ea77b43d6798adcfef",
-      "bytes": 21456
+      "sha256": "2d0c435006bb804eb065b5150fa35a758d690f3e20187f1708d06332aca73338",
+      "bytes": 17445
     },
     "scripts/jobfit_cli/store.py": {
-      "sha256": "2370172bb194169d521c44c27a4987a2fc89d439f661ad3bf7f1e066986aa6cd",
-      "bytes": 10330
-    },
-    "scripts/jobfit_cli/templates.py": {
-      "sha256": "1cafcc2cd4ccf5ac3b82881703ed5d48287e4ca6aeb3dd4411117bc34b6cc16e",
-      "bytes": 11863
-    },
-    "scripts/jobfit_cli/tex_policy.py": {
-      "sha256": "399f9c6cf0a4ca22411792702a2303303cd2f0ce126598c75cc1313a52175207",
-      "bytes": 7600
+      "sha256": "d246c7885c226d1f04c76ec07602c47216a427b6e5b8fa53f7f35e58db9b27ca",
+      "bytes": 10920
     },
     "scripts/jobfit_cli/upgrade.py": {
-      "sha256": "a2a5180265f4b4388c48966069aa26fb69be8c1e6ac0d003de87917f0103e5d3",
-      "bytes": 4444
+      "sha256": "6d146ae869eab0d40f368d834fdd205934982070ba216d5ea782c680cc1ed060",
+      "bytes": 4605
     },
     "scripts/jobfit_cli/wiki.py": {
-      "sha256": "e4ec3ea28ee00b43c9d405e44d6f60503f531766048b4ed69f14625068fdc738",
-      "bytes": 13323
+      "sha256": "a2f42057e591b81e1cac0bcfad972dbebf4e8c099cbc24ded85bdb78b1a37c1a",
+      "bytes": 6870
     },
     "scripts/jobfit_cli/workspace.py": {
-      "sha256": "2d9944427f085893db6d528b55b30caed301fd3521d94c0595d6d6fa5307a1e7",
-      "bytes": 11974
+      "sha256": "8a6c3a9319a156ac624cc003c0d3c6ebb191c435f425a9e24de792cdfede8e1c",
+      "bytes": 12295
     },
     "scripts/requirements.txt": {
-      "sha256": "8cb5d39f35261722eebd69a60798df5fcbd9b559b4f05c011d950e7f82257632",
-      "bytes": 67
+      "sha256": "d08e643639a63440900468574855ac1c03debcd8f9469ba61b300129f69a6a20",
+      "bytes": 52
     }
   }
 }

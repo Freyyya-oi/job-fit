@@ -1,16 +1,17 @@
 # 运行入口
 
-脚本路径相对 Skill 目录；`--project-root` 显式指定已存在的用户求职项目绝对路径，请求文件相对此根目录。默认工作区 `.data/workspace`，所有输入与运行文件留在项目根内；不加载其他项目 `.env`，不需要模型 API 密钥或常驻服务。
+默认项目工作区为根内 `.data/workspace`，所有资料、岗位文件、构建临时文件留在项目根内。不加载其他项目的 .env，不需要模型 API 密钥或常驻服务。
 
-宿主须能读写文件、执行命令；预览还须查看 PDF 页面。使用项目既有 Python 环境。首次使用运行 `python <Skill目录>/scripts/jobfit.py --help` 和 `doctor`；已有工作区先查 status，新工作区才 setup。初始化、缺依赖、不兼容版本或运行故障见[运行分支](runtime-maintenance.md)。
+宿主须能读写文件、执行命令并查看 PDF 页面。录入使用现有 Python 环境和两个业务工具；生成只读查询数据库并直接操作 TeX/PDF，查询方法见[数据库读取](database-reading.md)。不为每次生成调用 workspace status 或初始化工作区。
+
+录入入口：
 
 ```text
-python <Skill目录>/scripts/jobfit.py call --project-root <用户项目绝对路径> --input - workspace status
+python <Skill目录>/scripts/jobfit.py call --project-root <用户项目绝对路径> --workspace .data/workspace --input - ingestion review
+python <Skill目录>/scripts/jobfit.py call --project-root <用户项目绝对路径> --workspace .data/workspace --input - ingestion commit
 python <Skill目录>/scripts/jobfit.py schema <定义名>
 ```
 
-status 请求：`{"api_version":"1","command":"workspace status","data":{}}`。常规请求用 UTF-8 JSON 标准输入，不需另建请求文件；需留存排错时才保存。检查退出码、ok 和业务状态，解析 failed 仍可能已保存 Raw。
+workspace_id 从 workspace.json 读取；请求为 UTF-8 JSON，可经标准输入发送。检查退出码、ok 和业务状态；Raw 保存不等于候选已确认。具体请求见[录入工具](ingestion-operations.md)，故障及首次 setup 见[运行维护](runtime-maintenance.md)。
 
-按命令查询 schema（含递归引用），不加载整份规范或实现。仅诊断需要时读源码；完整规范位置为 `scripts/jobfit_cli/contracts/v1/contract.schema.json`。写操作使用唯一 request_id，接续保留原回执。
-
-新岗位源码和最近成功的 `resume.pdf` 位于项目根 `简历成品/`，旧岗位沿用登记路径。编译、预览和资源池由业务工具管理，核对状态后展示。
+不同 JD 分别保存在 `简历成品/<公司-岗位-短标识>/`；已有岗位沿用实际路径。目录内保存 jd.md、当前 TeX 及必要资源、最近成功的 resume.pdf。编译和查看由宿主执行，历史由用户自行管理。

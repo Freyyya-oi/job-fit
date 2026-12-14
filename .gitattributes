@@ -1,0 +1,2 @@
+# Preserve generated package bytes so manifest hashes match GitHub downloads.
+* -text

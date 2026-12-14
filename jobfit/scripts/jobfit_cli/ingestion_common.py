@@ -1,7 +1,6 @@
-import base64
 import unicodedata
 
-from .protocol import Fault, canonical, fingerprint, strict_load
+from .protocol import Fault, canonical, strict_load
 
 
 def dump(value):
@@ -18,25 +17,6 @@ def norm(text):
 
 def sequence(db):
     return db.execute('SELECT change_sequence FROM workspace_meta').fetchone()[0]
-
-
-def page(items, data, binding, default=20):
-    key = fingerprint({k: v for k, v in data.items() if k != 'cursor'})
-    offset = 0
-    if data.get('cursor'):
-        try:
-            cursor = strict_load(base64.urlsafe_b64decode(data['cursor']))
-            if cursor['key'] != key or cursor['binding'] != binding:
-                raise Fault('CURSOR_STALE', 'Query or source version changed')
-            offset = cursor['offset']
-            if type(offset) is not int or not 0 <= offset <= len(items):
-                raise ValueError()
-        except (ValueError, KeyError, TypeError):
-            raise Fault('INVALID_INPUT', 'Invalid cursor')
-    limit = data.get('limit', default)
-    end = offset + limit
-    cursor = base64.urlsafe_b64encode(canonical(dict(key=key, binding=binding, offset=end))).decode() if end < len(items) else None
-    return dict(items=items[offset:end], next_cursor=cursor, truncated=cursor is not None)
 
 
 def source_ref(db, ref, user=False):

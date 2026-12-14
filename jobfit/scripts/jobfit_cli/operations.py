@@ -1,4 +1,4 @@
-"""Recoverable immutable backup publication; future business publishers reuse gate/ledger.
+"""Recoverable backup publication and read-only historical inventory.
 
 No restore switch, mutable work replacement, or source ingestion is exposed here.
 """
@@ -55,19 +55,16 @@ class Operations:
                 raise Fault("FILE_CORRUPT", "Registered source hash differs")
             expected.add(r[0])
         if db.execute('PRAGMA user_version').fetchone()[0] >= 3:
-            from .templates import members
             for row in db.execute('SELECT payload_json FROM template_versions'):
-                expected.update(members(self.ws, strict_load(row[0].encode())['manifest']))
+                expected.update(resources.template_members(self.ws, strict_load(row[0].encode())['manifest']))
         if db.execute('PRAGMA user_version').fetchone()[0] >= 4:
-            from .resumes import current
             for row in db.execute('SELECT payload_json FROM resume_versions'):
                 r = strict_load(row[0].encode())
                 if not r.get('latest_only'):
                     expected.update(resources.members(self.ws,r['manifest'])[0])
             for row in db.execute('SELECT v.payload_json FROM resume_heads h JOIN resume_versions v USING(resume_id,revision)'):
                 r = strict_load(row[0].encode())
-                m, _ = current(self.ws, r)
-                expected.update(r['work_root'] + '/' + f['path'] for f in m['files'])
+                expected.update(resources.current_files(self.ws, r))
             for row in db.execute('SELECT payload_json FROM resume_builds'):
                 b = strict_load(row[0].encode())
                 if b.get('input_manifest'):
@@ -81,15 +78,18 @@ class Operations:
                 b = strict_load(row[0].encode())
                 if b['published_pdf']: expected.add(b['published_pdf']['path'])
         if db.execute("PRAGMA user_version").fetchone()[0]>=5:
-            from .deliveries import current_export, live_delivery, read as read_delivery
             for row in db.execute("SELECT delivery_id,payload_json FROM deliveries"):
                 delivery = strict_load(row[1].encode())
-                if live_delivery(delivery):
-                    if not current_export(db, delivery):
+                if resources.live_delivery(delivery):
+                    if not resources.current_export(db, delivery):
                         continue
                     expected.update(f['path'] for f in delivery['files'] if '/deliveries/' in f['path'])
                     continue
-                expected.update(f["path"] for f in read_delivery(db,self.ws,row[0])["files"])
+                for f in delivery['files']:
+                    p = self.ws.paths.checked(f['path'])
+                    if not p.is_file() or len(p.read_bytes()) != f['bytes'] or digest(p.read_bytes()) != f['sha256']:
+                        raise Fault('FILE_CORRUPT', 'Historical delivery member differs')
+                    expected.add(f['path'])
         # Retain every verified object, including objects left by an interrupted
         # staging attempt. No implicit garbage collection or history migration.
         pool=self.ws.paths.checked(self.ws.relative+'/resources')
@@ -119,16 +119,13 @@ class Operations:
         with (nullcontext(connection) if connection is not None else closing(self.ws.db(readonly=True))) as db:
             row = self.row(db, operation_id)
             desc = self.descriptor(row)
-            if row['kind'] == 'resume_build':
-                resume_pdf = self.publication(db, desc)
             original = db.execute("SELECT payload_hash FROM requests WHERE request_id=?", (row["request_id"],)).fetchone()
         files, actual, limitations = [], [], []
         info = desc.get("backup")
         if info:
             for entry in info["manifest"]["files"]:
                 for location in (desc["stage"], desc["final"]):
-                    compact=resources.read_map(self.ws,{**info['manifest'],'project_root':location}) if row['kind'] in ('template','resume_source') else None
-                    rel = resources.blob_path(self.ws.relative,compact[entry['path']]) if compact and entry['path'] in compact else location + "/" + entry["path"]
+                    rel = location + "/" + entry["path"]
                     p = self.ws.paths.checked(rel)
                     if p.is_file():
                         raw = p.read_bytes()
@@ -148,13 +145,6 @@ class Operations:
         # Mutable publication targets and build outputs are part of recovery CAS.
         roots = []
         roots.append(desc['stage'].rsplit('/', 1)[0] + '/rolled-back')
-        if row['kind'] == 'resume_source':
-            roots.append(desc['resume']['work_root'])
-            roots.append(desc['stage'].rsplit('/', 1)[0] + '/before')
-        if row['kind'] == 'resume_build':
-            roots += [desc['stage'], desc['final'], self.ws.relative + '/applications/' + desc['application_id'] + '/builds/current']
-            path = self.ws.paths.checked(resume_pdf)
-            actual.append(dict(path=resume_pdf, hash=digest(path.read_bytes()) if path.is_file() else None))
         for root in roots:
             p = self.ws.paths.checked(root)
             actual.append(dict(path=root, exists=p.exists()))
@@ -377,11 +367,10 @@ class Operations:
             if meta['schema_version'] >= 5:
                 for row in saved_db.execute('SELECT payload_json FROM deliveries'):
                     delivery = strict_load(row[0].encode())
-                    from .deliveries import current_export, live_delivery
-                    if live_delivery(delivery) and not current_export(saved_db, delivery):
+                    if resources.live_delivery(delivery) and not resources.current_export(saved_db, delivery):
                         continue
                     for f in delivery['files']:
-                        if live_delivery(delivery) and '/deliveries/' not in f['path']:
+                        if resources.live_delivery(delivery) and '/deliveries/' not in f['path']:
                             continue
                         if f['path'] not in mappings or mappings[f['path']]['sha256']!=f['sha256'] or mappings[f['path']]['bytes']!=f['bytes']:
                             raise Fault('FILE_CORRUPT','Backup omits immutable delivery member')

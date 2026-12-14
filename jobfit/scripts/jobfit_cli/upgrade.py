@@ -3,7 +3,7 @@ from contextlib import closing
 
 from .operations import Operations
 from .protocol import Fault, payload_hash, strict_load, success
-from .store import migrate_v2, migrate_v3, migrate_v4, migrate_v5, migrate_v6, receipt, replay, transaction, verify
+from .store import SCHEMA_VERSION, migrate_v2, migrate_v3, migrate_v4, migrate_v5, migrate_v6, migrate_v7, receipt, replay, transaction, verify
 
 
 def upgrade(ws, req):
@@ -32,7 +32,7 @@ def upgrade(ws, req):
         ws.identity(req['workspace_id'], allow_upgrade=True)
         if d['expected_schema_version'] != meta['schema_version']:
             raise Fault('VERSION_CONFLICT', 'Schema version changed')
-        if d['target_schema_version'] not in (meta['schema_version'], meta['schema_version'] + 1) or d['target_schema_version'] > 6:
+        if d['target_schema_version'] not in (meta['schema_version'], meta['schema_version'] + 1) or d['target_schema_version'] > SCHEMA_VERSION:
             raise Fault('SCHEMA_INCOMPATIBLE', 'Unsupported migration target')
         # The package identity is checked directly during recovery because the
         # workspace intentionally reports maintenance while its journal exists.
@@ -62,6 +62,8 @@ def upgrade(ws, req):
                 migrate_v5(db, ws.hook)
             if meta["schema_version"] == 5 and d["target_schema_version"] == 6:
                 migrate_v6(db, ws.hook)
+            if meta["schema_version"] == 6 and d["target_schema_version"] == 7:
+                migrate_v7(db, ws.hook)
             response = success(req, dict(workspace_id=meta['workspace_id'], schema_version=d['target_schema_version'],
                 data_root=ws.relative, ready=True, pending_recovery=0, maintenance=False, blockers=[]))
             receipt(db, req, response)

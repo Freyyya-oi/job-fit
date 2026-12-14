@@ -1,13 +1,11 @@
-"""Immutable resource objects and self-describing compact source archives.
+"""Read-only compatibility for historical archives and backup inventories.
 
 Logical manifests stay complete. Work and exports remain ordinary files. No
 links, global cache, automatic migration or resource garbage collection is used.
 """
-import os
 import re
-from uuid import uuid4
 
-from .protocol import Fault, canonical, digest, fingerprint, strict_load
+from .protocol import Fault, digest, fingerprint, strict_load
 from .paths import lexical, source_members
 
 MARKER = '.jobfit-resources.json'
@@ -43,44 +41,6 @@ def read_map(ws, manifest):
     return mapping(manifest, strict_load(p.read_bytes())) if p.is_file() else None
 
 
-def atomic(ws, relative, raw):
-    p = ws.paths.checked(relative)
-    if p.exists():
-        if p.read_bytes() != raw:
-            raise Fault('FILE_CORRUPT', 'Immutable member changed: ' + relative)
-        return
-    p.parent.mkdir(parents=True, exist_ok=True)
-    temp = ws.path('.staging/resource-' + uuid4().hex + '.tmp')
-    temp.parent.mkdir(parents=True,exist_ok=True)
-    with open(temp, 'xb') as f:
-        f.write(raw); f.flush(); os.fsync(f.fileno())
-    ws.paths.checked(relative)
-    os.replace(temp, p)
-
-
-def put_blob(ws, raw):
-    sha256 = digest(raw)
-    relative = blob_path(ws.relative, sha256)
-    atomic(ws, relative, raw)
-    return sha256
-
-
-def write_archive(ws, manifest, files):
-    if set(files) != {f['path'] for f in manifest['files']}:
-        raise Fault('FILE_CORRUPT', 'Archive input membership differs')
-    pooled = {}
-    for f in manifest['files']:
-        raw = files[f['path']]
-        if (len(raw), digest(raw)) != (f['bytes'], f['sha256']):
-            raise Fault('FILE_CORRUPT', 'Archive input differs')
-        if f['role'] in ROLES:
-            pooled[f['path']] = put_blob(ws, raw)
-        else:
-            atomic(ws, manifest['project_root'] + '/' + f['path'], raw)
-    marker = dict(version=1, files_hash=fingerprint(manifest['files']), resources=pooled)
-    atomic(ws, manifest['project_root'] + '/' + MARKER, canonical(marker))
-
-
 def members(ws, manifest):
     """Validate a new compact archive or a legacy full directory."""
     expected_hash = fingerprint({k: manifest[k] for k in ('manifest_version', 'main_file', 'files', 'environment_requirements')})
@@ -108,64 +68,6 @@ def members(ws, manifest):
     return physical, files
 
 
-def discard_archive(ws, manifest):
-    """Idempotently release a registered operation's known private preimage.
-
-    Never delete pooled objects. Unknown/edited bytes stop cleanup. This works
-    after interruption between individual unlinks and never recursively deletes.
-    """
-    root = manifest['project_root']
-    folder = ws.paths.checked(root)
-    if not folder.exists(): return
-    pooled = read_map(ws, manifest)
-    expected = {root + '/' + f['path']: f['sha256'] for f in manifest['files'] if pooled is None or f['path'] not in pooled}
-    marker = root + '/' + MARKER
-    if pooled is not None: expected[marker] = digest(ws.paths.checked(marker).read_bytes())
-    actual = {p.relative_to(ws.paths.root).as_posix() for p in ws.paths.walk(root) if p.is_file()}
-    if not actual <= expected.keys(): raise Fault('SOURCE_CHANGED', 'Unknown cleanup member preserved')
-    for relative in sorted(actual, key=lambda p: (p == marker, p)):
-        p = ws.paths.checked(relative)
-        if digest(p.read_bytes()) != expected[relative]: raise Fault('SOURCE_CHANGED', 'Edited cleanup member preserved')
-    for relative in sorted(actual, key=lambda p: (p == marker, p)):
-        p = ws.paths.checked(relative)
-        if digest(p.read_bytes()) != expected[relative]: raise Fault('SOURCE_CHANGED', 'Concurrent cleanup edit preserved')
-        p.unlink(); ws.hook('resource_cleanup_member')
-    for p in sorted((p for p in ws.paths.walk(root) if p.is_dir()), key=lambda p: len(p.parts), reverse=True):
-        p.rmdir()
-    folder.rmdir()
-
-
-def release_build(ws, saved):
-    """Retain exact input manifest and diagnostics; release only known resources."""
-    m = saved.get('input_manifest')
-    if not m: return  # Existing builds are not migrated or cleaned implicitly.
-    root = saved['root']
-    removed = []
-    for f in m['files']:
-        if f['role'] not in ROLES: continue
-        relative = root + '/' + f['path']
-        p = ws.paths.checked(relative)
-        if p.exists():
-            raw = p.read_bytes()
-            if (len(raw), digest(raw)) != (f['bytes'], f['sha256']):
-                raise Fault('SOURCE_CHANGED', 'Changed build resource preserved')
-            put_blob(ws, raw)
-        else:
-            blob = ws.paths.checked(blob_path(ws.relative, f['sha256']))
-            if not blob.is_file() or digest(blob.read_bytes()) != f['sha256']:
-                raise Fault('FILE_MISSING', 'Cannot release unpreserved build resource')
-        removed.append(f)
-    # This durable record is written before deletion; it pins exact resources
-    # for trial and failed builds as well as regular successful builds.
-    record = dict(version=1, input_manifest=m, resources=removed)
-    atomic(ws, root + '/resources-retained.json', canonical(record))
-    for f in removed:
-        p = ws.paths.checked(root + '/' + f['path'])
-        if p.exists():
-            if digest(p.read_bytes()) != f['sha256']: raise Fault('SOURCE_CHANGED', 'Concurrent build edit preserved')
-            p.unlink(); ws.hook('build_resource_released')
-
-
 def capture_member(desc, index, original):
     prefix = desc['capture']['database_member'].removesuffix('/database/jobfit.sqlite')
     layout = desc['capture'].get('member_layout')
@@ -177,3 +79,24 @@ def capture_member(desc, index, original):
     elif layout is None: name = original['path']
     else: raise Fault('FILE_CORRUPT', 'Unknown backup member layout')
     return prefix + '/files/' + name
+
+
+def template_members(ws, manifest):
+    ws.paths.managed(ws.relative, manifest['project_root'], {'templates'})
+    return members(ws, manifest)[0]
+
+
+def current_files(ws, record):
+    root = record['work_root']
+    return {p.relative_to(ws.paths.root).as_posix() for p in source_members(ws, root, record['main_file'])}
+
+
+def live_delivery(value):
+    return any(f['path'].endswith('/builds/current/resume.pdf') or
+               ('简历成品' in f['path'].split('/') and f['path'].endswith('/resume.pdf'))
+               for f in value['files'])
+
+
+def current_export(db, value):
+    row = db.execute('SELECT d.delivery_id,d.revision,h.revision FROM deliveries d JOIN resume_heads h USING(resume_id) WHERE d.resume_id=? ORDER BY d.rowid DESC LIMIT 1', (value['resume_id'],)).fetchone()
+    return row and row[0] == value['delivery_id'] and row[1] == row[2]
