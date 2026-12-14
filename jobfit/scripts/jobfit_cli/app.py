@@ -13,9 +13,12 @@ from . import generation
 from .templates import Templates
 from . import resumes, deliveries
 from .builds import Builds
+from . import ingestion_review
 
 SUPPORTED = {"workspace init", "workspace status", "request read", "operation inspect",
-             "operation recover", "workspace upgrade", "backup create", "backup inspect"} | ingestion.SUPPORTED | generation.SUPPORTED | resumes.SUPPORTED | deliveries.SUPPORTED
+             "operation recover", "workspace upgrade", "backup create", "backup inspect"} | ingestion.SUPPORTED | generation.SUPPORTED | resumes.SUPPORTED | deliveries.SUPPORTED | ingestion_review.SUPPORTED
+
+PUBLIC_SUPPORTED = SUPPORTED - ingestion_review.INTERNAL_COMMANDS
 
 
 def dispatch(root, relative, req, hook=None):
@@ -31,6 +34,8 @@ def dispatch(root, relative, req, hook=None):
     if command == 'workspace upgrade':
         return upgrade(ws, req)
     meta = ws.identity(req["workspace_id"])
+    if command in ingestion_review.SUPPORTED:
+        return ingestion_review.dispatch(ws, req)
     if command in deliveries.SUPPORTED:
         return deliveries.dispatch(ws, req)
     if command in resumes.SUPPORTED:

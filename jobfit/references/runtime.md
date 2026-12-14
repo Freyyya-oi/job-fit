@@ -2,7 +2,7 @@
 
 脚本路径相对 Skill 目录；`--project-root` 显式指定已存在的用户求职项目绝对路径，请求文件相对此根目录。默认工作区 `.data/workspace`，所有输入与运行文件留在项目根内；不加载其他项目 `.env`，不需要模型 API 密钥或常驻服务。
 
-宿主须能读写文件、执行命令；预览还须查看 PDF 页面。使用项目既有 Python 环境。首次使用运行 `python <Skill目录>/scripts/jobfit.py --help` 和 `doctor`；已有工作区先查 status，新工作区才 setup。初始化、缺依赖、不兼容版本或运行故障见[运行分支](runtime-maintenance.md)。
+宿主须能读写文件、执行命令；预览还须查看 PDF 页面。使用项目既有 Python 环境。首次使用运行 `python <Skill目录>/scripts/jobfit.py --help` 和 `doctor`；新工作区才 setup。录入时宿主从已有工作区的 workspace.json 取得 workspace_id，兼容性由两个录入工具检查，不要求先调用 status。生成或诊断仍可查 status。初始化、缺依赖、不兼容版本或运行故障见[运行分支](runtime-maintenance.md)。
 
 ```text
 python <Skill目录>/scripts/jobfit.py call --project-root <用户项目绝对路径> --input - workspace status

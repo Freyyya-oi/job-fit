@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from .app import execute
+from .app import execute, PUBLIC_SUPPORTED
 from .paths import Paths
 from .protocol import COMMANDS, ERRORS, Fault, failure, strict_load
 
@@ -43,6 +43,8 @@ def main():
             with p.open("rb") as f:
                 req = strict_load(f.read(8 * 1024 * 1024 + 1))
         command = " ".join(args.command)
+        if command not in PUBLIC_SUPPORTED:
+            raise Fault("INVALID_INPUT", "Internal command; use ingestion review / ingestion commit for fact maintenance")
         if not isinstance(req, dict) or command not in COMMANDS or req.get("command") != command:
             req = {}
             raise Fault("INVALID_INPUT", "CLI command and request.command must match a known command")

@@ -51,4 +51,4 @@
 对照例（均为示意，不作为用户事实）：已知硕士学校、专业和在读状态但未知日期，合格写法是 `\ResumeEducation{某大学（[待填写学校层次]）}{工业工程}{硕士（在读）}{[待填写硕士起止时间]}`，另在下方保留 `\ResumeText{\textbf{平均学分绩点：}[待填写平均学分绩点]\qquad \textbf{专业排名：}[待填写专业排名]\qquad \textbf{英语水平：}[待填写英语水平]}`；页眉依然有到岗时间、MBTI 的值或占位。错例是 `\ResumeEducation{某大学}{工业工程}{硕士（保研，预计2029年毕业）}{2026 -- 至今}`，本科行把 GPA 和排名塞进第三参数，并删除下方独立指标行和页眉的到岗时间/MBTI。即使这些数据在 PDF 的别处能找到也不合格：原模板的槽位、语义和四列排版均被破坏；缺依据的日期也不能由预计毕业反推。
 
 
-经历 details 与事实共同版本化；标题证据路径为 `body/details/product_line`、`body/details/project_type`，课程/荣誉用 item_id 和字段名引用。缺失类别先用 source search/read 查原件和 Draft；需补录时读[事实整理](ingestion-content.md)，确认后采用新快照。未知值占位，已确认值不能退回占位。
+经历 details 与事实共同版本化；标题证据路径为 `body/details/product_line`、`body/details/project_type`，课程/荣誉用 item_id 和字段名引用。缺失类别先用宿主读取/搜索原件和 ingestion review 返回的 context_path；需补录时读[事实整理](ingestion-content.md)，通过两个录入工具确认后采用新快照。未知值占位，已确认值不能退回占位。

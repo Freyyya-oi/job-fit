@@ -1,7 +1,7 @@
 {
   "contract_version": "1.0.0",
   "api_version": "1",
-  "status": "49_implemented_2_restore_commands_reserved",
+  "status": "51_implemented_11_internal_2_restore_commands_reserved",
   "commands": [
     {
       "command": "workspace init",
@@ -160,7 +160,8 @@
         "dedup_files_not_utterances",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "source reparse",
@@ -175,7 +176,8 @@
         "immutable_blocks",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "source read",
@@ -189,7 +191,8 @@
         "cursor_scope",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "source search",
@@ -203,7 +206,8 @@
         "cursor_scope",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "draft create",
@@ -219,7 +223,8 @@
         "rejection_protection",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "draft read",
@@ -233,7 +238,8 @@
         "no_commit",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "draft patch",
@@ -250,7 +256,8 @@
         "rejection_protection",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "draft confirm",
@@ -266,7 +273,8 @@
         "atomic_wiki_and_receipt",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "wiki overview",
@@ -331,7 +339,8 @@
         "atomic_wiki_and_receipt",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "wiki history",
@@ -344,7 +353,8 @@
         "history_not_current",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "profile read",
@@ -377,7 +387,8 @@
         "atomic_wiki_and_receipt",
         "request_command_matches_cli",
         "workspace_identity"
-      ]
+      ],
+      "visibility": "internal"
     },
     {
       "command": "application create",
@@ -758,6 +769,34 @@
         "request_command_matches_cli",
         "workspace_identity"
       ]
+    },
+    {
+      "command": "ingestion review",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/ingestion_review_request",
+      "response_schema": "contract.schema.json#/$defs/ingestion_review_response",
+      "runtime_checks": [
+        "workspace_identity",
+        "review_version_binding",
+        "idempotent_receipt"
+      ],
+      "visibility": "public"
+    },
+    {
+      "command": "ingestion commit",
+      "stage": 2,
+      "effect": "write",
+      "implemented": true,
+      "request_schema": "contract.schema.json#/$defs/ingestion_commit_request",
+      "response_schema": "contract.schema.json#/$defs/ingestion_commit_response",
+      "runtime_checks": [
+        "workspace_identity",
+        "review_version_binding",
+        "idempotent_receipt"
+      ],
+      "visibility": "public"
     }
   ]
 }

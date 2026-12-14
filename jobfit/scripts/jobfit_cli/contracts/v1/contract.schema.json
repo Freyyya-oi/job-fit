@@ -20852,6 +20852,12 @@
         },
         {
           "$ref": "#/$defs/delivery_read_request"
+        },
+        {
+          "$ref": "#/$defs/ingestion_review_request"
+        },
+        {
+          "$ref": "#/$defs/ingestion_commit_request"
         }
       ]
     },
@@ -21012,6 +21018,12 @@
         },
         {
           "$ref": "#/$defs/ProtocolErrorResponse"
+        },
+        {
+          "$ref": "#/$defs/ingestion_review_response"
+        },
+        {
+          "$ref": "#/$defs/ingestion_commit_response"
         }
       ]
     },
@@ -21124,6 +21136,3219 @@
       },
       "additionalProperties": false,
       "minProperties": 1
+    },
+    "ReviewDraftAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "append_change"
+            },
+            "change": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ReviewWikiChange"
+                },
+                {
+                  "$ref": "#/$defs/ReviewProfileChange"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "change"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "replace_change"
+            },
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "change": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ReviewWikiChange"
+                },
+                {
+                  "$ref": "#/$defs/ReviewProfileChange"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "change_id",
+            "change"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "reject_change"
+            },
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "scope": {
+              "enum": [
+                "same_evidence",
+                "persistent"
+              ]
+            },
+            "user_instruction_ref": {
+              "$ref": "#/$defs/ReviewSourceRef"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            }
+          },
+          "required": [
+            "op",
+            "change_id",
+            "scope",
+            "user_instruction_ref",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "cancel_pending"
+            },
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            }
+          },
+          "required": [
+            "op",
+            "change_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "lift_exclusion"
+            },
+            "decision_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "user_instruction_ref": {
+              "$ref": "#/$defs/ReviewSourceRef"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            }
+          },
+          "required": [
+            "op",
+            "decision_id",
+            "user_instruction_ref",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewDraftInput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "target_kind": {
+              "const": "experience"
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewWikiChange"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "target_kind",
+            "changes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "target_kind": {
+              "const": "profile"
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewProfileChange"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "target_kind",
+            "changes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "draft_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "expected_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewDraftAction"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "draft_id",
+            "expected_revision",
+            "actions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "draft_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "draft_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewEvidenceLink": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EvidenceLink"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source_key": {
+              "$ref": "#/$defs/Id"
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200000
+            },
+            "relation": {
+              "enum": [
+                "supports",
+                "superseded",
+                "conflicts"
+              ]
+            }
+          },
+          "required": [
+            "source_key",
+            "quote",
+            "relation"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewFactProposal": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "kind": {
+          "enum": [
+            "action",
+            "outcome"
+          ]
+        },
+        "contribution": {
+          "enum": [
+            "individual",
+            "team",
+            "unknown"
+          ]
+        },
+        "completion_status": {
+          "enum": [
+            "planned",
+            "in_progress",
+            "completed",
+            "unknown"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReviewEvidenceLink"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "text",
+        "kind",
+        "contribution",
+        "completion_status",
+        "limitations",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "ReviewFieldEvidence": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*(?:/[a-z][a-z0-9_]*)*$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/ReviewEvidenceLink"
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "maxProperties": 100
+    },
+    "ReviewProfileChange": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "add_item"
+            },
+            "section": {
+              "const": "basic"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "client_ref": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "city": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 10000
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 1000
+                },
+                "awards_status": {
+                  "enum": [
+                    "unknown",
+                    "none",
+                    "present"
+                  ]
+                },
+                "wechat_same_phone": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "client_ref",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "update_fields"
+            },
+            "section": {
+              "const": "basic"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "phone": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "city": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 10000
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 1000
+                },
+                "awards_status": {
+                  "enum": [
+                    "unknown",
+                    "none",
+                    "present"
+                  ]
+                },
+                "wechat_same_phone": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "remove_item"
+            },
+            "section": {
+              "const": "basic"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "add_item"
+            },
+            "section": {
+              "const": "education"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "client_ref": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "institution": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "major": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "degree": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "start_date": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/PartialDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end_date": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/PartialDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "is_current": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "client_ref",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "update_fields"
+            },
+            "section": {
+              "const": "education"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "institution": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "major": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "degree": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "start_date": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/PartialDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end_date": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/PartialDate"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "is_current": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "remove_item"
+            },
+            "section": {
+              "const": "education"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "add_item"
+            },
+            "section": {
+              "const": "skills"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "client_ref": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "client_ref",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "update_fields"
+            },
+            "section": {
+              "const": "skills"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "remove_item"
+            },
+            "section": {
+              "const": "skills"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "add_item"
+            },
+            "section": {
+              "const": "courses"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "client_ref": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "score": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "education_label": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "client_ref",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "update_fields"
+            },
+            "section": {
+              "const": "courses"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "score": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "education_label": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "remove_item"
+            },
+            "section": {
+              "const": "courses"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "add_item"
+            },
+            "section": {
+              "const": "awards"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "client_ref": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "issuer": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "education_label": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "client_ref",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "update_fields"
+            },
+            "section": {
+              "const": "awards"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "level": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "issuer": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "education_label": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "field_evidence": {
+              "$ref": "#/$defs/ReviewFieldEvidence"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id",
+            "fields",
+            "field_evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "remove_item"
+            },
+            "section": {
+              "const": "awards"
+            },
+            "expected_profile_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "item_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "section",
+            "expected_profile_revision",
+            "item_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewSourceRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SourceRef"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source_key": {
+              "$ref": "#/$defs/Id"
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200000
+            }
+          },
+          "required": [
+            "source_key",
+            "quote"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReviewWikiChange": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "create_experience"
+            },
+            "client_ref": {
+              "$ref": "#/$defs/Id"
+            },
+            "proposed": {
+              "type": "object",
+              "properties": {
+                "metadata": {
+                  "$ref": "#/$defs/ExperienceMetadata"
+                },
+                "background": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "field_evidence": {
+                  "$ref": "#/$defs/ReviewFieldEvidence"
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  },
+                  "minItems": 0,
+                  "maxItems": 1000
+                },
+                "details": {
+                  "$ref": "#/$defs/ExperienceDetails"
+                }
+              },
+              "required": [
+                "metadata",
+                "background",
+                "field_evidence",
+                "limitations"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "client_ref",
+            "proposed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "update_metadata"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "fact_id"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "fact_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "proposed": {
+              "type": "object",
+              "properties": {
+                "metadata": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "internship",
+                        "project",
+                        "campus"
+                      ]
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    "organization": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "role": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "start_date": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/PartialDate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "end_date": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/PartialDate"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "is_current": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "minProperties": 1
+                },
+                "field_evidence": {
+                  "$ref": "#/$defs/ReviewFieldEvidence"
+                },
+                "background": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  },
+                  "minItems": 0,
+                  "maxItems": 1000
+                },
+                "details": {
+                  "$ref": "#/$defs/ExperienceDetails"
+                }
+              },
+              "required": [
+                "field_evidence"
+              ],
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "metadata"
+                  ]
+                },
+                {
+                  "required": [
+                    "background"
+                  ]
+                },
+                {
+                  "required": [
+                    "limitations"
+                  ]
+                },
+                {
+                  "required": [
+                    "details"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target",
+            "proposed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "add_fact"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "fact_id"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "fact_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "client_ref": {
+              "$ref": "#/$defs/Id"
+            },
+            "proposed": {
+              "$ref": "#/$defs/ReviewFactProposal"
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target",
+            "client_ref",
+            "proposed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "update_fact"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                },
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "fact_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "fact_ref"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "proposed": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000
+                },
+                "kind": {
+                  "enum": [
+                    "action",
+                    "outcome"
+                  ]
+                },
+                "contribution": {
+                  "enum": [
+                    "individual",
+                    "team",
+                    "unknown"
+                  ]
+                },
+                "completion_status": {
+                  "enum": [
+                    "planned",
+                    "in_progress",
+                    "completed",
+                    "unknown"
+                  ]
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  },
+                  "minItems": 0,
+                  "maxItems": 1000
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ReviewEvidenceLink"
+                  },
+                  "minItems": 1,
+                  "maxItems": 1000
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target",
+            "proposed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "link_source"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                }
+              ]
+            },
+            "field_path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewEvidenceLink"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target",
+            "field_path",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "remove_fact"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                },
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "fact_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "fact_ref"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "archive_experience"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "fact_id"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "fact_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "restore_experience"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                },
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "fact_id"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "fact_ref"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "change_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "depends_on": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "minItems": 0,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "prior_rejection_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "new_evidence_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ReviewSourceRef"
+              },
+              "minItems": 1,
+              "maxItems": 1000
+            },
+            "operation": {
+              "const": "restore_fact"
+            },
+            "target": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/ExperienceTarget"
+                },
+                {
+                  "oneOf": [
+                    {
+                      "required": [
+                        "fact_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "fact_ref"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "change_id",
+            "operation",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ingestion_review_input": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "$ref": "#/$defs/Id"
+              },
+              "input": {
+                "$ref": "#/$defs/source_import_input"
+              }
+            },
+            "required": [
+              "key",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "drafts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReviewDraftInput"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ingestion_review_output": {
+      "type": "object",
+      "properties": {
+        "review_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "review_fingerprint": {
+          "$ref": "#/$defs/Hash"
+        },
+        "state": {
+          "enum": [
+            "awaiting_review",
+            "needs_candidate"
+          ]
+        },
+        "requires_user_response": {
+          "type": "boolean"
+        },
+        "next_action": {
+          "enum": [
+            "request_user_review",
+            "read_context_and_prepare_candidate"
+          ]
+        },
+        "display": {
+          "type": "string"
+        },
+        "drafts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DraftView"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "duplicate": {
+                "type": "boolean"
+              },
+              "parse_status": {
+                "enum": [
+                  "complete",
+                  "partial",
+                  "failed",
+                  "pending"
+                ]
+              },
+              "parse_revision": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10000
+                },
+                "minItems": 0,
+                "maxItems": 1000
+              },
+              "can_reparse": {
+                "type": "boolean"
+              },
+              "latest_attempt_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "latest_attempt_status": {
+                "enum": [
+                  "running",
+                  "complete",
+                  "partial",
+                  "failed",
+                  "superseded",
+                  "interrupted",
+                  null
+                ]
+              },
+              "key": {
+                "$ref": "#/$defs/Id"
+              }
+            },
+            "required": [
+              "source_id",
+              "duplicate",
+              "parse_status",
+              "parse_revision",
+              "limitations",
+              "key"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "authorization_boundary": {
+          "type": "string"
+        },
+        "context_path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RootRelativePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "review_id",
+        "review_fingerprint",
+        "state",
+        "requires_user_response",
+        "next_action",
+        "display",
+        "drafts",
+        "sources",
+        "authorization_boundary"
+      ],
+      "additionalProperties": false
+    },
+    "ingestion_review_request": {
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "const": "1"
+        },
+        "command": {
+          "const": "ingestion review"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "request_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/ingestion_review_input"
+        }
+      },
+      "required": [
+        "api_version",
+        "command",
+        "workspace_id",
+        "request_id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ingestion_review_response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "api_version": {
+              "const": "1"
+            },
+            "command": {
+              "const": "ingestion review"
+            },
+            "ok": {
+              "const": true
+            },
+            "request_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "data": {
+              "$ref": "#/$defs/ingestion_review_output"
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Warning"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "api_version",
+            "command",
+            "ok",
+            "request_id",
+            "replayed",
+            "data",
+            "warnings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "api_version": {
+              "const": "1"
+            },
+            "command": {
+              "const": "ingestion review"
+            },
+            "ok": {
+              "const": false
+            },
+            "request_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "$ref": "#/$defs/Error"
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Warning"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "api_version",
+            "command",
+            "ok",
+            "request_id",
+            "error",
+            "warnings"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ingestion_commit_input": {
+      "type": "object",
+      "properties": {
+        "review_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "review_fingerprint": {
+          "$ref": "#/$defs/Hash"
+        },
+        "user_response": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000,
+          "pattern": "\\S"
+        },
+        "approved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "draft_id": {
+                "$ref": "#/$defs/Id"
+              },
+              "change_ids": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Id"
+                },
+                "minItems": 1,
+                "maxItems": 1000,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "draft_id",
+              "change_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "review_id",
+        "review_fingerprint",
+        "user_response"
+      ],
+      "additionalProperties": false
+    },
+    "ingestion_commit_output": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "committed"
+        },
+        "review_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/draft_confirm_output"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "observed_change_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context_path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RootRelativePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "review_id",
+        "results",
+        "observed_change_sequence"
+      ],
+      "additionalProperties": false
+    },
+    "ingestion_commit_request": {
+      "type": "object",
+      "properties": {
+        "api_version": {
+          "const": "1"
+        },
+        "command": {
+          "const": "ingestion commit"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "request_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "$ref": "#/$defs/ingestion_commit_input"
+        }
+      },
+      "required": [
+        "api_version",
+        "command",
+        "workspace_id",
+        "request_id",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ingestion_commit_response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "api_version": {
+              "const": "1"
+            },
+            "command": {
+              "const": "ingestion commit"
+            },
+            "ok": {
+              "const": true
+            },
+            "request_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "replayed": {
+              "type": "boolean"
+            },
+            "data": {
+              "$ref": "#/$defs/ingestion_commit_output"
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Warning"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "api_version",
+            "command",
+            "ok",
+            "request_id",
+            "replayed",
+            "data",
+            "warnings"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "api_version": {
+              "const": "1"
+            },
+            "command": {
+              "const": "ingestion commit"
+            },
+            "ok": {
+              "const": false
+            },
+            "request_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "error": {
+              "$ref": "#/$defs/Error"
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Warning"
+              },
+              "minItems": 0,
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "api_version",
+            "command",
+            "ok",
+            "request_id",
+            "error",
+            "warnings"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

@@ -44,10 +44,10 @@ def main():
         collect(d)
         print(json.dumps({'$schema':SCHEMA['$schema'],'$ref':'#/$defs/'+d,'$defs':found},ensure_ascii=False)); return 0
     from jobfit_cli.protocol import Fault
-    from jobfit_cli.app import execute, SUPPORTED
+    from jobfit_cli.app import execute, PUBLIC_SUPPORTED
     if args.action == 'call':
         if '--help' in rest or not rest:
-            print('call --project-root ABSOLUTE --input ROOT_RELATIVE_JSON [--workspace .data/workspace] COMMAND\n'+ '\n'.join(sorted(SUPPORTED))); return 0
+            print('call --project-root ABSOLUTE --input ROOT_RELATIVE_JSON [--workspace .data/workspace] COMMAND\n'+ '\n'.join(sorted(PUBLIC_SUPPORTED))); return 0
         if '--project-root' not in rest:
             print(json.dumps(dict(ok=False,error='Explicit --project-root required'))); return 2
         from jobfit_cli.__main__ import main as call_main

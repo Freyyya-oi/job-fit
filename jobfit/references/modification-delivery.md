@@ -26,7 +26,7 @@ resume patch 的 plan_selection 指定精确 plan revision 和 option_id；requi
 
 ## 事实提交与同步
 
-用户原话 source import → wiki/profile update 或 draft confirm → 保留 mutation_id → generation start(snapshot.mode=replace_refs,parent_generation_id=当前generation) → 对新 snapshot 核对受影响事实及正文引用 → resume patch(adopt_generation={generation_id,mutation_ids},claims_patch,edits)。
+事实纠正统一按[录入流程](ingestion.md)：ingestion review 固定候选 → 根据真实用户授权 ingestion commit → 保留 results 中全部 mutation_id → generation start(snapshot.mode=replace_refs,parent_generation_id=当前generation) → 对新 snapshot 核对受影响事实及正文引用 → resume patch(adopt_generation={generation_id,mutation_ids},claims_patch,edits)。明确局部纠正可使用原指令授权，无须重复询问，不调用旧事实写入口。分页选择、交付采用等仅需登记原话时，可用 ingestion review 的 sources 字段、空 drafts 保存来源，并从 context_path 获取 SourceRef；不创建事实、不额外要求经历审核。
 
 只采用提交回执实际覆盖的版本变化；保留模板、策略和岗位身份。对照旧稿查全正文、总结、技能、标题等相关表达。新 generation、bindings 与 claims 随源修订一起保存，旧源与其他岗位不改写。
 
