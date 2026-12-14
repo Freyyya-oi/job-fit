@@ -70,16 +70,16 @@
       "bytes": 1437
     },
     "references/selection-writing.md": {
-      "sha256": "d9dd157d42b85cb37a6343371be5c351eb5b00dd2caff2d251cbe9f0cc5fbee0",
-      "bytes": 9134
+      "sha256": "2cbed51dc0ac9411d078e093f585f1c6252938ae22f9ed438f2175adc00d549d",
+      "bytes": 11584
     },
     "references/template-delivery.md": {
-      "sha256": "3299de59a8272d8f49f3c160c68bbe3d77f65b774f84e12f17928905e5df1f74",
-      "bytes": 5526
+      "sha256": "6e8984b3cf3e605cb7c9041efd06a50b59ddd8cf433acc7d1fad4563c7b5c6dc",
+      "bytes": 5852
     },
     "references/writing-examples.md": {
-      "sha256": "5156789a909c7389520220718e4b4030cb2102c4f274c7dd77ff24717c841f48",
-      "bytes": 7704
+      "sha256": "9526ab863e334f560c2bae16026c04ed53a5465b7258cc3d09960861a07013f8",
+      "bytes": 9771
     },
     "scripts/jobfit.py": {
       "sha256": "065fb3e639c50fb1bea7e9dd0c9060c660844f80818a0d77e49d5aed268fac68",
