@@ -9,7 +9,7 @@ from urllib.parse import quote
 from . import __version__
 from .protocol import Fault, canonical, digest, payload_hash, strict_load
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 IMMUTABLE_V4 = ("resume_versions", "resume_builds", "resume_checks", "resume_inspections", "resume_reviews")
 IMMUTABLE_V3 = ('template_inspections', 'template_versions', 'application_versions', 'snapshots', 'snapshot_experiences', 'artifact_versions', 'generations', 'generation_cancellations', 'retrieval_failures')
 IMMUTABLE_V2 = ('source_imports', 'source_parses', 'source_blocks', 'draft_versions', 'decisions', 'retrieval_receipts')
@@ -108,6 +108,17 @@ def migrate_v6(db, hook=lambda _: None):
     db.execute('INSERT INTO schema_migrations VALUES(6,?,?,?)', (digest(migration(6).encode()), now(), __version__))
 
 
+def migrate_v7(db, hook=lambda _: None):
+    """Stable read-only SQL views; no data rewrite or new generation state."""
+    for statement in migration(7).split(';'):
+        if statement.strip():
+            db.execute(statement)
+            hook('upgrade_transaction')
+    db.execute('UPDATE workspace_meta SET schema_version=7')
+    db.execute('PRAGMA user_version=7')
+    db.execute('INSERT INTO schema_migrations VALUES(7,?,?,?)', (digest(migration(7).encode()), now(), __version__))
+
+
 @contextmanager
 def transaction(db, write=True):
     db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
@@ -139,7 +150,7 @@ def initialize(db, workspace_id, hook=None):
 def verify(db):
     try:
         meta = db.execute("SELECT * FROM workspace_meta WHERE singleton=1").fetchone()
-        if not meta or meta["schema_version"] not in (1, 2, 3, 4, 5, 6) or db.execute("PRAGMA user_version").fetchone()[0] != meta['schema_version']:
+        if not meta or meta["schema_version"] not in range(1, SCHEMA_VERSION + 1) or db.execute("PRAGMA user_version").fetchone()[0] != meta['schema_version']:
             raise Fault("SCHEMA_INCOMPATIBLE", "Unknown database schema version; explicit migration required")
         rows = db.execute("SELECT version,checksum FROM schema_migrations ORDER BY version").fetchall()
         if len(rows) != meta['schema_version'] or any(r['version'] != i or r['checksum'] != digest(migration(i).encode()) for i, r in enumerate(rows, 1)):
@@ -158,7 +169,7 @@ def schema_signature(db):
         "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name"))
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=7)
 def expected_signature(version=1):
     # Pure in-memory reference, never create/repair tables in the user's DB.
     db = sqlite3.connect(":memory:", isolation_level=None)
@@ -179,6 +190,9 @@ def expected_signature(version=1):
         if version >= 6:
             with transaction(db):
                 migrate_v6(db)
+        if version >= 7:
+            with transaction(db):
+                migrate_v7(db)
         return schema_signature(db)
     finally:
         db.close()

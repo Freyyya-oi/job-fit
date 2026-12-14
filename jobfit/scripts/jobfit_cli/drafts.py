@@ -4,7 +4,7 @@ from copy import deepcopy
 from . import changes as engine
 from . import wiki
 from .ingestion_common import dump, load, refs, evidence, source_ref, sequence, norm
-from .protocol import Fault, fingerprint, success, validate
+from .protocol import Fault, fingerprint, validate
 from .store import now
 from .workspace import new_id
 
@@ -190,12 +190,11 @@ def rejection_check(db, c, draft):
         raise Fault('CHANGE_CONFLICT', 'Link the prior rejection and provide new evidence')
 
 
-def create(db, req):
-    d = req['data']
+def create(db, workspace_id, d):
     for sid in d['source_ids']:
         if not db.execute('SELECT 1 FROM source_state WHERE source_id=? AND current_parse_revision IS NOT NULL', (sid,)).fetchone():
             raise Fault('NO_READABLE_PARSE', 'Draft source is not readable')
-    draft = dict(draft_id=new_id('draft'), revision=1, target_kind=d['target_kind'], workspace_id=req['workspace_id'],
+    draft = dict(draft_id=new_id('draft'), revision=1, target_kind=d['target_kind'], workspace_id=workspace_id,
                  sources=d['source_ids'], entries=[entry(c) for c in d['changes']], mapping={}, receipts={})
     for c in d['changes']:
         rejection_check(db, c, draft)
@@ -205,8 +204,8 @@ def create(db, req):
     return dict(draft_id=draft['draft_id'], revision=1, change_id_map=[dict(client_change_id=c['change_id'], change_id=c['change_id']) for c in d['changes']])
 
 
-def patch(db, req):
-    d = req['data']; draft = get(db, d['draft_id'])
+def patch(db, d):
+    draft = get(db, d['draft_id'])
     if d['expected_revision'] != draft['revision']:
         raise Fault('VERSION_CONFLICT', 'Draft changed')
     indexed = {e['change']['change_id']: e for e in draft['entries']}
@@ -276,36 +275,22 @@ def warnings(db, kind, targets):
                  observed_change_sequence=sequence(db), observed_at=now(), observation_scope='commit_snapshot', pending_changes=found)] if found else []
 
 
-def commit(db, req, hook):
-    d = req['data']; direct = req['command'] != 'draft confirm'
-    if direct:
-        kind = 'profile' if req['command'] == 'profile update' else 'experience'
-        draft = dict(draft_id='direct_' + req['request_id'], revision=1, target_kind=kind, workspace_id=req['workspace_id'],
-                     sources=[], entries=[entry(c) for c in d['changes']], mapping={}, receipts={})
-        selected = {c['change_id'] for c in d['changes']}; auth = d['direct_authorization']
-        if selected != set(auth['authorized_change_ids']):
-            raise Fault('APPROVAL_CONTENT_MISMATCH', 'Direct instruction scope differs')
-        source_ref(db, dict(source_id=auth['source_id'], **auth['instruction_ref']), user=True)
-        for c in d['changes']:
-            same = c['expected_profile_revision'] == d['expected_revision'] if kind == 'profile' else (c['target'].get('experience_id') == d['experience_id'] and c['target'].get('expected_revision') == d['expected_revision'])
-            if not same:
-                raise Fault('REFERENCE_MISMATCH', 'Outer and inner update targets differ')
-    else:
-        draft = get(db, d['draft_id']); kind = draft['target_kind']
-        if draft['revision'] != d['expected_revision']:
-            raise Fault('VERSION_CONFLICT', 'Draft changed')
-        selected = set(d['change_ids']); auth = d['approval']
-        row = db.execute("SELECT 1 FROM sources s JOIN source_state st USING(source_id) WHERE s.source_id=? AND s.kind='user_text' AND st.current_parse_revision IS NOT NULL", (auth['source_id'],)).fetchone()
-        if not row:
-            raise Fault('REFERENCE_MISMATCH', 'Approval must reference a readable user statement')
+def commit(db, request_id, d, hook):
+    """Commit an approved candidate inside the caller's transaction."""
+    draft = get(db, d['draft_id']); kind = draft['target_kind']
+    if draft['revision'] != d['expected_revision']:
+        raise Fault('VERSION_CONFLICT', 'Draft changed')
+    selected = set(d['change_ids']); auth = d['approval']
+    row = db.execute("SELECT 1 FROM sources s JOIN source_state st USING(source_id) WHERE s.source_id=? AND s.kind='user_text' AND st.current_parse_revision IS NOT NULL", (auth['source_id'],)).fetchone()
+    if not row:
+        raise Fault('REFERENCE_MISMATCH', 'Approval must reference a readable user statement')
     fps, bs, stale, changes, edges, order, baseline = engine.projected(db, draft)
     indexed = {e['change']['change_id']: e for e in draft['entries']}
     if not selected <= changes.keys() or any(indexed[c]['status'] != 'pending' for c in selected):
         raise Fault('CHANGE_CONFLICT', 'Selected changes must exist and be pending')
-    if not direct:
-        approved = {x['change_id']: x['content_fingerprint'] for x in auth['reviewed_changes']}
-        if len(approved) != len(auth['reviewed_changes']) or any(approved.get(cid) != fps[cid] for cid in selected):
-            raise Fault('APPROVAL_CONTENT_MISMATCH', 'Reviewed content or dependency context changed')
+    approved = {x['change_id']: x['content_fingerprint'] for x in auth['reviewed_changes']}
+    if len(approved) != len(auth['reviewed_changes']) or any(approved.get(cid) != fps[cid] for cid in selected):
+        raise Fault('APPROVAL_CONTENT_MISMATCH', 'Reviewed content or dependency context changed')
     for cid in selected:
         rejection_check(db, changes[cid], draft)
         if any(dep not in selected and indexed[dep]['status'] != 'committed' for dep in edges[cid]):
@@ -320,19 +305,17 @@ def commit(db, req, hook):
         if cid in selected and 'client_ref' in changes[cid]:
             c = changes[cid]
             mapping[c['client_ref']] = new_id('exp' if c['operation'] == 'create_experience' else ('item' if c['operation'] == 'add_item' else 'fact'))
-    state = deepcopy(baseline); touched, changed_items = {}, []
+    state = deepcopy(baseline); touched = {}
     for cid in order:
         if cid not in selected:
             continue
         c = changes[cid]; key = engine.target_key(c, mapping)
         touched.setdefault(key, baseline.get(key, {}).get('revision', 0))
         engine.apply(db, state, c, mapping)
-        if kind == 'profile':
-            changed_items.append(c.get('item_id', mapping.get(c.get('client_ref'))))
     aid, mid = new_id('authorization'), new_id('mutation'); seq = sequence(db) + 1
     effects = [{'id': key, 'before': rev, 'after': rev + 1} for key, rev in touched.items()]
-    db.execute('INSERT INTO authorizations VALUES(?,?,?,?,?,?)', (aid, auth['source_id'], 'direct' if direct else 'reviewed', dump(auth), dump({c: fps[c] for c in selected}), now()))
-    db.execute('INSERT INTO mutations VALUES(?,?,?,?,?,?,?)', (mid, req['request_id'], aid, kind, dump(effects), seq, now()))
+    db.execute('INSERT INTO authorizations VALUES(?,?,?,?,?,?)', (aid, auth['source_id'], 'reviewed', dump(auth), dump({c: fps[c] for c in selected}), now()))
+    db.execute('INSERT INTO mutations VALUES(?,?,?,?,?,?,?)', (mid, request_id, aid, kind, dump(effects), seq, now()))
     versions, profile_revision = [], None
     for key, expected in touched.items():
         if kind == 'experience':
@@ -343,23 +326,18 @@ def commit(db, req, hook):
             profile_revision = expected + 1
         hook('wiki_version_written')
     db.execute('UPDATE workspace_meta SET change_sequence=?', (seq,))
-    if not direct:
-        draft['mapping'] = mapping
-        for cid in selected:
-            indexed[cid]['status'] = 'committed'; indexed[cid]['mutation_id'] = mid
-            indexed[cid]['content_fingerprint'] = fps[cid]
-            draft['receipts'][cid] = dict(fingerprint=fps[cid], mutation_id=mid, effect=logical_effect(changes[cid], state, mapping), mapping=deepcopy(mapping))
-        draft['revision'] += 1
-        persist(db, draft)
-        data = dict(mutation_id=mid, draft_id=draft['draft_id'], draft_revision=draft['revision'], committed_change_ids=[c for c in order if c in selected],
-                    experience_versions=versions, profile_revision=profile_revision,
-                    remaining_pending_change_ids=[e['change']['change_id'] for e in draft['entries'] if e['status'] == 'pending'],
-                    client_ref_map=[dict(client_ref=k, id=v) for k, v in mapping.items()])
-    elif kind == 'experience':
-        data = dict(experience_id=d['experience_id'], revision=versions[0]['revision'], mutation_id=mid)
-    else:
-        data = dict(profile_revision=profile_revision, mutation_id=mid, changed_item_ids=list(dict.fromkeys(changed_items)))
-    response = success(req, data)
+    draft['mapping'] = mapping
+    for cid in selected:
+        indexed[cid]['status'] = 'committed'; indexed[cid]['mutation_id'] = mid
+        indexed[cid]['content_fingerprint'] = fps[cid]
+        draft['receipts'][cid] = dict(fingerprint=fps[cid], mutation_id=mid, effect=logical_effect(changes[cid], state, mapping), mapping=deepcopy(mapping))
+    draft['revision'] += 1
+    persist(db, draft)
+    data = dict(mutation_id=mid, draft_id=draft['draft_id'], draft_revision=draft['revision'], committed_change_ids=[c for c in order if c in selected],
+                experience_versions=versions, profile_revision=profile_revision,
+                remaining_pending_change_ids=[e['change']['change_id'] for e in draft['entries'] if e['status'] == 'pending'],
+                client_ref_map=[dict(client_ref=k, id=v) for k, v in mapping.items()])
+    response = dict(data=data)
     response['warnings'] = warnings(db, kind, {k: v + 1 for k, v in touched.items()})
     hook('wiki_before_receipt')
     return response

@@ -4,7 +4,7 @@
 
 ## 在现有 Wiki 中保存
 
-仍用 source / draft / profile / wiki 工具，不直接改库。新增字段为现有 JSON 正文的兼容扩展，不需新建事实库或迁移原始资料。
+录入只用 ingestion review / ingestion commit，不直接改库。下列 profile / experience 是候选的数据类型，不是额外工具入口。新增字段为现有 JSON 正文的兼容扩展，不需新建事实库或迁移原始资料。
 
 | 信息 | 写入位置 | 来源规则 |
 | --- | --- | --- |

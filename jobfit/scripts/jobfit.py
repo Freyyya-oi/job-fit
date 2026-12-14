@@ -17,11 +17,11 @@ def main():
     parser.add_argument('action', choices=['doctor', 'schema', 'setup', 'call'])
     args, rest = parser.parse_known_args()
     if args.action == 'doctor':
-        modules = {m: importlib.util.find_spec(m) is not None for m in ('jsonschema','pypdf','docx','PIL')}
-        tools = {m: shutil.which(m) is not None for m in ('xelatex','pdftoppm','pdftotext','pdfinfo')}
-        print(json.dumps(dict(ok=all(modules.values()) and all(tools.values()), python=sys.version.split()[0], modules=modules, tools=tools,
-                              limitations=['Fonts/packages require an actual build; no installation performed'])))
-        return 0 if all(modules.values()) and all(tools.values()) else 1
+        modules = {m: importlib.util.find_spec(m) is not None for m in ('jsonschema','pypdf','docx')}
+        tools = {m: shutil.which(m) is not None for m in ('xelatex',)}
+        print(json.dumps(dict(ok=all(modules.values()), python=sys.version.split()[0], modules=modules, tools=tools,
+                              limitations=['XeLaTeX is only needed for generation; page viewing uses host capabilities. Fonts/packages require an actual build.'])))
+        return 0 if all(modules.values()) else 1
     if args.action == 'schema':
         # Static contract inspection must work before runtime dependencies exist.
         contracts=HERE/'jobfit_cli/contracts/v1/contract.schema.json'
@@ -64,7 +64,7 @@ def main():
         if not journal.exists():
             if ws.directory.exists() and any(p.is_file() for p in ws.paths.walk(ws.relative)):
                 ws.identity()
-                if ws.identity()['schema_version'] != 6:
+                if ws.identity()['schema_version'] < 2:
                     raise Fault('SCHEMA_INCOMPATIBLE','Existing workspace is not adopted or upgraded by setup')
                 # Existing current schema is usable; do not claim a new setup ownership journal.
                 print(json.dumps(dict(ok=True,existing=True,workspace=ws.status()))); return 0
@@ -86,22 +86,11 @@ def main():
             req=json.loads(pending.read_text(encoding='utf8'))
             if not req['request_id'].startswith('skill_setup_upgrade_'): raise Fault('RECOVERY_REQUIRED','Unrelated maintenance operation')
             invoke(req['command'],req['data'],req['request_id'])
-        while ws.identity()['schema_version']<6:
+        while ws.identity()['schema_version']<7:
             n=ws.identity()['schema_version']
             backup=invoke('backup create',{},'skill_setup_backup_'+str(n))
             invoke('workspace upgrade',dict(expected_schema_version=n,target_schema_version=n+1,backup_id=backup['backup_id']),'skill_setup_upgrade_'+str(n))
-        config=json.loads((HERE.parent/'assets/template-config.json').read_text(encoding='utf8'))
-        dest='template/bundled-verso-v2'
-        for name in config['source_files']:
-            raw=(HERE.parent/'assets/template'/name).read_bytes()
-            target=ws.paths.checked(dest+'/'+name);target.parent.mkdir(parents=True,exist_ok=True)
-            if target.exists():
-                if target.read_bytes()!=raw: raise Fault('SOURCE_CHANGED','Existing template changed; preserved')
-            else:
-                with open(target,'xb') as f: f.write(raw)
-        config['root']=dest
-        ws.write_json('.staging/template-config.json',config)
-        print(json.dumps(dict(ok=True,workspace=ws.status(),template_config=ws.relative+'/.staging/template-config.json',template_registered=False))); return 0
+        print(json.dumps(dict(ok=True,workspace=ws.status(),template_source=str(HERE.parent/'assets/template')))); return 0
 
 
 if __name__=='__main__':

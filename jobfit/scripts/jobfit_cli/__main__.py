@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from .app import execute
+from .app import execute, SUPPORTED
 from .paths import Paths
 from .protocol import COMMANDS, ERRORS, Fault, failure, strict_load
 
@@ -25,7 +25,7 @@ def project_root():
 def main():
     req = {}
     try:
-        parser = Parser(description="Job-fit stages 1-5 local CLI")
+        parser = Parser(description="Job-fit fact ingestion and workspace maintenance")
         parser.add_argument("--project-root", help="Explicit user project directory; paths remain relative to this root")
         parser.add_argument("--workspace", default=".data/workspace")
         parser.add_argument("--input", required=True)
@@ -43,6 +43,8 @@ def main():
             with p.open("rb") as f:
                 req = strict_load(f.read(8 * 1024 * 1024 + 1))
         command = " ".join(args.command)
+        if command not in SUPPORTED:
+            raise Fault("INVALID_INPUT", "Unknown or removed command; use ingestion review / ingestion commit for fact maintenance")
         if not isinstance(req, dict) or command not in COMMANDS or req.get("command") != command:
             req = {}
             raise Fault("INVALID_INPUT", "CLI command and request.command must match a known command")

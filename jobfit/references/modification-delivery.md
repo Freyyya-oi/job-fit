@@ -1,45 +1,25 @@
-# 修改、试编译、事实同步与简历交付
+# 修改与交付
 
-## 局部修改
+## 修改当前岗位
 
-按[模板交付规则](template-delivery.md)处理授权范围；换模板时重建交付依据。
+通过用户指定目录或 `jd.md` 定位岗位。修改前立即重读目标 TeX 段落和相关样式，只改授权范围；不凭对话旧内容覆盖文件，也不恢复用户已删除的文字。锚点只是定位便利，不要求专用 patch 协议或每条正文都有标记。发现并行修改导致锚点不符，先重读再修改。
 
-resume read 读取当前 work、claims、bindings、anchors。外部改动先 checkpoint，再重新读取目标锚点与哈希；checkpoint 会清除 claims，需按实际保留的内容重建映射。resume patch 携带 expected_revision、expected_manifest_hash 和每个锚点 expected_text_hash。SOURCE_CHANGED 或 ANCHOR_NOT_FOUND 时重读，不猜测重建，也不恢复用户删除的段落。
+人工改动的意图不明确且影响续改时，说明可能意图并确认；明确填写直接保留。表达修改不回写事实库。新增或纠正事实用[录入流程](ingestion.md)，确认成功后按[数据库读取](database-reading.md)重新读取受影响记录，检查正文、标题、总结、技能等相关表达，不自动修改其他岗位。
 
-## 分页方案
+## 分页与模板变化
 
-先 build/inspect 当前版，再 artifact save(type=modification_plan)，绑定 base_revision、base_source_hash、build_id、pdf_hash，保存用户原话 SourceRef。至少列出一页和两页选项；不足以填满两页时明确 unavailable 与原因，不扩写事实或扩大间距凑页。
+用户需在一页与两页间选择且会实质影响保留内容时，展示具体取舍和原因，等待选择；无须保存 modification_plan 或试编译数据库记录。试排可使用岗位 `.build/` 下独立目录，不覆盖当前稿；得到选择后应用到当前稿。无法用真实内容填满两页时说明，不扩写事实或扩大间距凑页。
 
-方案 changes 使用已有稳定 anchor_id；protected_anchor_ids 标记本次必须保留的新增内容。当前实现只允许方案内 replace_anchor，不接受方案选择下的全文件替换；样式间距调整也需先有明确锚点和模板策略许可。
+模板格式、内容和页数约束见[模板交付](template-delivery.md)与[预览检查](preview.md)。改变模板需读取新模板要求并核对全部区域；用户的简历历史由用户自行管理，不创建源码版本库。
 
-随包样式的三个锚点为 `item_gap`、`SectionGap` 和 `ProjectGap`。从 `resume read` 读取当前样式和锚点哈希，按绑定策略中同名参数的 `editable` 值决定能否修改。保留锚点内其余字节，只改间距数值。一级和二级条目共用 `item_gap` 的数值。旧模板版本可能缺少这些锚点或许可。
+## 文件交付
 
-独立试编译仍用 resume build，增加：
+完成授权任务后默认交付，不增加“采用登记”或专用导出步骤：
 
-```json
-{"trial":{"plan":{"id":"artifact_id","revision":1},"option_id":"one","edits":[{"op":"replace_anchor","anchor_id":"summary","expected_text_hash":"sha256:...","new_tex":"..."}]}}
-```
+1. 确认当前源码已成功编译，最终 PDF 已按预览规则实际检查；发现问题先修复并重新编译。
+2. 保留该岗位的 `jd.md`、当前主 TeX、正文、样式和实际需要的图片/字体等资源，以及最近成功的 `resume.pdf`。删除临时文件不是交付前提，不触碰用户历史。
+3. 给出岗位目录、PDF 和主 TeX 的可点击路径，必要时说明编译入口、依赖、可见占位及未完成部分。Markdown 仅按需导出，不建立第二份可编辑正文。
 
-trial 返回 trial_pdf，current_pdf 为 null；不改变 work、source revision 或 current PDF。用该 build_id/trial_pdf.sha256 执行 inspect，再实际看图。保存方案新 revision，将对应 option.validation 设 checked，并填写 verified_build_id。工具要求页数及版面检查满足目标，且试编译对应同一选项和保护范围。
+不调用 delivery 工具，不创建交付数据库记录，不要求用户再次批准已授权的普通文件交付；对外投递仍需明确授权。
 
-resume patch 的 plan_selection 指定精确 plan revision 和 option_id；requires_user_choice 时附用户选择原话 user_instruction_ref。checked 选项必须使用与试编译完全相同的 edits。PLAN_STALE 时重读并重做方案，不能套旧选择。应用后再次 build/inspect/content+layout review；trial 不接受正式 review，也不能交付。
-
-## 事实提交与同步
-
-用户原话 source import → wiki/profile update 或 draft confirm → 保留 mutation_id → generation start(snapshot.mode=replace_refs,parent_generation_id=当前generation) → 对新 snapshot 核对受影响事实及正文引用 → resume patch(adopt_generation={generation_id,mutation_ids},claims_patch,edits)。
-
-只采用提交回执实际覆盖的版本变化；保留模板、策略和岗位身份。对照旧稿查全正文、总结、技能、标题等相关表达。新 generation、bindings 与 claims 随源修订一起保存，旧源与其他岗位不改写。
-
-resume status.pending_fact_sync 由不可变 mutation 和源历史推导，可覆盖事实提交后、源操作尚未开始的中断。facts_committed_resume_pending 表示事实已提交；source_updated_review_pending 表示源已采用但检查未完成；同版本检查全通过后 complete。complete 仍保留在返回数组作为审计记录，按 status 过滤真正待处理项。它不保证发现没有登记引用的语义关联。
-
-文件失败先 request read/operation inspect/recover，恢复原操作；不重做成功的事实提交。直接编辑 TeX 不自动提交 Wiki 或 profile。
-
-## 交付
-
-delivery export 指定 resume_id/revision/build_id/expected_pdf_hash、formats 与 usage_notes。工具核对入口、所有内容 TeX、环境依赖及占位列表（当前适配器至少声明xelatex、Microsoft YaHei、geometry/fontspec/xeCJK/xcolor/fontawesome5/graphicx/hyperref与所有随包字体；不能因旧登记未声明环境而省略）；notes 的路径相对于源项目。交付 work_root 中的完整源码和当前已核对的 PDF。
-
-adoption_ref 必须来自 user_text，宿主确认原话明确对应当前展示的源版本、build 与 PDF hash；工具把其与精确版本一起登记。采用前 source/check、build/inspect、content/layout review 必须一致且通过。preview 可以保留待修问题，README 会显示检查状态。可选 Markdown 需给实际文件指纹。
-
-交付时给出岗位成品目录链接，并标明主 TeX、正文和 PDF 文件名；旧项目按实际登记位置给链接。用户说“采用这版”即可，宿主从当前预览取得核验字段。每次更新沿用同一组路径，用户可用 Git 自行留档。旧交付回执只用于核对操作，源码变化或 PDF 被替换时重新检查当前结果。
-
-人工改动的意图会影响续改而用户未说明时，简述候选解释并确认；明确填写直接保留。工具的 affected_anchor_ids 仅覆盖已登记引用，事实同步仍需核查全稿语义关联。所有影响 PDF 的修改均重编译并查看全部页面；赞许或构建成功不等于采用。adopted 与 needs_fill 独立，有占位时称“已交付、待填写”。
+正例：用户改一条职责，局部修改后重新编译、看图，直接给出同目录更新后的 PDF 和源码。反例：源码已改但未重编译，交付旧 PDF 并称最新；或把“措辞优化”自动写进经历库。

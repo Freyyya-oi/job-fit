@@ -1,22 +1,16 @@
-"""Stage-1 dispatch. Future contracts remain explicitly unavailable."""
+"""Fact ingestion and workspace maintenance dispatch."""
 import sqlite3
 from contextlib import closing
 
 from .operations import Operations
 from .protocol import COMMANDS, ERRORS, Fault, failure, strict_load, success, validate
-from .store import receipt, replay, transaction
 from .workspace import Workspace, translate_sql
-from . import ingestion
 from .upgrade import upgrade
 from .sources import Sources
-from . import generation
-from .templates import Templates
-from . import resumes, deliveries
-from .builds import Builds
+from . import ingestion_review
 
 SUPPORTED = {"workspace init", "workspace status", "request read", "operation inspect",
-             "operation recover", "workspace upgrade", "backup create", "backup inspect"} | ingestion.SUPPORTED | generation.SUPPORTED | resumes.SUPPORTED | deliveries.SUPPORTED
-
+             "operation recover", "workspace upgrade", "backup create", "backup inspect"} | ingestion_review.SUPPORTED
 
 def dispatch(root, relative, req, hook=None):
     ws = Workspace(root, relative, hook)
@@ -30,15 +24,9 @@ def dispatch(root, relative, req, hook=None):
         return success(req, ws.status(req.get("workspace_id")))
     if command == 'workspace upgrade':
         return upgrade(ws, req)
-    meta = ws.identity(req["workspace_id"])
-    if command in deliveries.SUPPORTED:
-        return deliveries.dispatch(ws, req)
-    if command in resumes.SUPPORTED:
-        return resumes.dispatch(ws, req)
-    if command in generation.SUPPORTED:
-        return generation.dispatch(ws, req)
-    if command in ingestion.SUPPORTED:
-        return ingestion.dispatch(ws, req)
+    ws.identity(req["workspace_id"])
+    if command in ingestion_review.SUPPORTED:
+        return ingestion_review.dispatch(ws, req)
     ops = Operations(ws)
     if command == "request read":
         rid = req["data"]["lookup_request_id"]
@@ -55,28 +43,18 @@ def dispatch(root, relative, req, hook=None):
     if command == "operation inspect":
         with closing(ws.db(readonly=True)) as db:
             row = db.execute('SELECT kind FROM file_operations WHERE operation_id=?', (req['data']['operation_id'],)).fetchone()
-        if row and row[0]=="delivery":
-            return success(req, deliveries.Deliveries(ws).inspect(req["data"]["operation_id"]))
-        if row and row[0] in ("resume_source", "resume_build"):
-            handler = resumes.Projects(ws) if row[0] == "resume_source" else Builds(ws)
-            return success(req, handler.inspect(req["data"]["operation_id"]))
         if row and row[0].startswith('source_'):
             return success(req, Sources(ws).inspect(req['data']['operation_id']))
-        if row and row[0] == 'template':
-            return success(req, Templates(ws).inspect(req['data']['operation_id']))
+        if row and row[0] != "backup":
+            raise Fault("RUNTIME_UNAVAILABLE", "Retired generation operation; preserve its files and use the matching historical version for recovery")
         return success(req, ops.inspect(req["data"]["operation_id"]))
     if command == "operation recover":
         with closing(ws.db(readonly=True)) as db:
             row = db.execute('SELECT kind FROM file_operations WHERE operation_id=?', (req['data']['operation_id'],)).fetchone()
-        if row and row[0]=="delivery":
-            return deliveries.Deliveries(ws).recover(req)
-        if row and row[0] in ("resume_source", "resume_build"):
-            handler = resumes.Projects(ws) if row[0] == "resume_source" else Builds(ws)
-            return handler.recover(req)
         if row and row[0].startswith('source_'):
             return Sources(ws).recover(req)
-        if row and row[0] == 'template':
-            return Templates(ws).recover(req)
+        if row and row[0] != "backup":
+            raise Fault("RUNTIME_UNAVAILABLE", "Retired generation operation; preserve its files and use the matching historical version for recovery")
         return ops.recover(req)
     if command == "backup create":
         return ops.create(req)

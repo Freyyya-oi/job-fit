@@ -1,13 +1,9 @@
 """Confirmed version storage, deterministic current projections and reads."""
 from datetime import date
 
-from .ingestion_common import dump, load, page, evidence, sequence
+from .ingestion_common import dump, load, evidence
 from .protocol import Fault, fingerprint, validate
 from .store import cas_head, now
-from .workspace import new_id
-
-
-QUERY_ENGINE_VERSION = '2'
 
 
 def dates(fields):
@@ -69,14 +65,6 @@ def profile(db, revision=None):
     if not row:
         raise Fault('VERSION_NOT_FOUND', 'Profile version not found')
     return revision, load(row[0])
-
-
-def fact_context(exp, fact):
-    result = dict(experience_id=exp['experience_id'], revision=exp['revision'], fact=fact,
-        metadata=exp['metadata'], background=exp['body']['background'], field_evidence=exp['body']['field_evidence'], experience_limitations=exp['body']['limitations'])
-    if 'details' in exp['body']:
-        result['details'] = exp['body']['details']
-    return result
 
 
 def overview(exp):
@@ -143,98 +131,3 @@ def save_profile(db, items, expected, mutation):
             db.execute("INSERT INTO profile_item_index VALUES('personal',?,?,?,?)", (item['item_id'], expected + 1, item['section'], dump(item['fields'])))
     links(db, 'profile_evidence_links', 'personal', expected + 1,
         [(i['item_id'] + '/' + k, e) for i in items for k, es in i['field_evidence'].items() for e in es])
-
-
-def audit(db, req, result):
-    if req['data'].get('context', {}).get('mode') == 'snapshot':
-        return result
-    rid = new_id('retrieval')
-    # Store references, never another mutable copy of fact bodies.
-    refs = []
-    for item in result.get('items', result.get('facts', [])):
-        ref = {k: item[k] for k in ('experience_id', 'revision', 'item_id') if k in item}
-        if 'fact' in item:
-            ref['fact_id'] = item['fact']['fact_id']
-        if 'profile_revision' in result and 'item_id' in item:
-            ref.update(profile_revision=result['profile_revision'], field_paths=list(item['fields']))
-        refs.append(ref)
-    if result.get('scope') == 'full':
-        exp = result['experience']
-        parent = dict(experience_id=exp['experience_id'], revision=exp['revision'])
-        refs.append(parent)
-        refs.extend(dict(parent, fact_id=f['fact_id']) for f in exp['body']['facts'])
-    if 'experience_id' in result:
-        refs.append(dict(experience_id=result['experience_id'], revision=result['revision']))
-        refs.extend(dict(experience_id=result['experience_id'], revision=result['revision'], fact_id=f['fact']['fact_id']) for f in result.get('facts', []))
-    if 'profile_revision' in result:
-        refs.append(dict(profile_revision=result['profile_revision']))
-    db.execute('INSERT INTO retrieval_receipts VALUES(?,?,?,?,?,?,?)', (rid, req['request_id'], req['command'], sequence(db), dump(req['data']), dump(refs), now()))
-    result['retrieval_id'] = rid
-    return result
-
-
-def read(db, req):
-    d, command = req['data'], req['command']
-    mode = d.get('context', {}).get('mode', 'current')
-    snap = None
-    exps = []
-    if mode == 'snapshot':
-        from .generation import snapshot
-        snap = snapshot(db, d['context']['snapshot_id'], loaded_experiences=exps if command in ('wiki overview', 'wiki search') else None)
-    revision = d.get('context', {}).get('revision')
-    binding = dict(snapshot_id=snap['snapshot_id'],query_engine_version='1') if snap else sequence(db)
-    if command == 'wiki search':
-        items = [dict(experience_id=exp['experience_id'], revision=exp['revision'], fact=fact,
-                      experience_limitations=exp['body']['limitations'])
-                 for exp in exps if exp['status'] == 'active'
-                 for fact in exp['body']['facts'] if fact['status'] == 'active']
-        binding = dict(snapshot_id=snap['snapshot_id'], query_engine_version=QUERY_ENGINE_VERSION)
-        return dict(page(items, d, binding, 100), **binding, observed_change_sequence=snap['captured_change_sequence'])
-    if command == 'profile read':
-        rev, items = (profile(db, snap['profile_revision']) if snap['profile_revision'] else (0, [])) if snap else profile(db, revision)
-        if d.get('item_ids'):
-            if not set(d['item_ids']) <= {i['item_id'] for i in items}:
-                raise Fault('REFERENCE_MISMATCH', 'Profile item missing')
-            items = [i for i in items if i['item_id'] in d['item_ids']]
-        if d.get('fields'):
-            filtered = []
-            for item in items:
-                allowed = {k for k in item['fields'] if k in d['fields'] or item['section'] + '/' + k in d['fields']}
-                if allowed:
-                    item['fields'] = {k: v for k, v in item['fields'].items() if k in allowed}
-                    item['field_evidence'] = {k: v for k, v in item['field_evidence'].items() if k in allowed}
-                    filtered.append(item)
-            items = filtered
-        return audit(db, req, dict(profile_revision=rev or None, items=items, limitations=[] if rev else ['profile_missing']))
-    if command == 'wiki history':
-        experience(db, d['experience_id'])
-        rows = db.execute('SELECT revision,mutation_id,committed_at,status FROM experience_versions WHERE experience_id=? ORDER BY revision', (d['experience_id'],)).fetchall()
-        return page([dict(revision=r['revision'], mutation_id=r['mutation_id'], committed_at=r['committed_at'], summary=r['status']) for r in rows], d, sequence(db))
-    if command == 'wiki read':
-        if snap:
-            revision = next((e['revision'] for e in snap['experience_versions'] if e['experience_id'] == d['experience_id']), None)
-            if revision is None:
-                raise Fault('SNAPSHOT_MISMATCH', 'Experience is not in snapshot')
-        exp = experience(db, d['experience_id'], revision)
-        if d['scope'] == 'full':
-            return audit(db, req, dict(scope='full', experience=exp))
-        facts = exp['body']['facts']
-        if d.get('fact_ids'):
-            if not set(d['fact_ids']) <= {f['fact_id'] for f in facts}:
-                raise Fault('REFERENCE_MISMATCH', 'Fact is not in this experience version')
-            facts = [f for f in facts if f['fact_id'] in d['fact_ids']]
-        result = dict(experience_id=exp['experience_id'], revision=exp['revision'], scope=d['scope'], metadata=exp['metadata'], background=exp['body']['background'],
-            facts=[fact_context(exp, f) for f in facts], limitations=exp['body']['limitations'])
-        if 'details' in exp['body']:
-            result['details'] = exp['body']['details']
-        if d['scope'] == 'experience':
-            result['experience'] = exp
-        return audit(db, req, result)
-    filters = d.get('filters', {})
-    if not snap:
-        heads = db.execute('SELECT experience_id, revision FROM experience_heads ORDER BY experience_id')
-        exps = [experience(db, eid, rev) for eid, rev in heads]
-        exps = [e for e in exps if e['status'] == 'active']
-    exps = [e for e in exps if (not filters.get('experience_ids') or e['experience_id'] in filters['experience_ids']) and
-            (not filters.get('experience_types') or e['metadata']['type'] in filters['experience_types'])]
-    return page([overview(e) for e in exps], d, binding)

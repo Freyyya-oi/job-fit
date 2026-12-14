@@ -1,34 +1,81 @@
-# 工具与案例入口
+# 录入的两个工具
 
-源码入口在 Job-fit 根内 `<Skill目录>/scripts/jobfit.py call --project-root <用户项目绝对路径>`；权威输入输出是 `<Skill目录>/scripts/jobfit_cli/contracts/v1/contract.schema.json` 的 `<group>_<action>_input/output`。不要复制旧文档的扁平 JSON 示例。
+```text
+python <Skill目录>/scripts/jobfit.py call --project-root <项目绝对路径> --workspace .data/workspace --input - ingestion review
+python <Skill目录>/scripts/jobfit.py call --project-root <项目绝对路径> --workspace .data/workspace --input - ingestion commit
+```
+
+UTF-8 JSON 从标准输入传入。工作区身份读取 `<工作区>/workspace.json`；两个请求均带 api_version、workspace_id、唯一 request_id 和 data。输入格式用 `schema ingestion_review_input` / `schema ingestion_commit_input` 查询。检查退出码、ok 和 data.state。
+
+旧 source/draft 命令及 wiki/profile 读写命令的分发、请求/响应契约已删除，两个工具直接调用来源、候选和事务函数。生成通过宿主[只读查询数据库](database-reading.md)，不调用生成专用工具。
+
+## ingestion review：准备、提交或修订审核包
+
+data 可包含 sources 与 drafts；均省略时生成当前只读视图，用于宿主自行读取/搜索已有资料。无待审核变更返回 state=needs_candidate，不要求用户确认空包。
+
+- sources：`[{key, input}]`。input 为 `{kind:"user_statement",text,title}` 或 `{kind:"file",path,title}`，path 相对项目根。原件登记、解析和重试在工具内完成。
+- drafts 新建：`{target_kind:"experience"|"profile",changes:[...]}`。changes 在引文解析后分别按 WikiChange / ProfileChange 严格校验；不再复制另一套字段定义。可选 source_ids 指向已有来源，工具也自动收集证据里的 source_id。
+- drafts 局部修改：`{draft_id,expected_revision,actions:[...]}`。actions 遵循 DraftAction；不要整份覆盖候选。
+- drafts 继续审核：`{draft_id}`。读取当前候选并生成新审核包，无须调用独立读取工具。
+
+证据可用现有 SourceRef/EvidenceLink，或新来源简写：`{source_key:"raw",quote:"原文中的准确连续引文",relation:"supports"}`。工具要求引文唯一命中一个解析块，解析成固定 source_id/parse_revision/block_id；不能唯一定位时从 context_path 读取块后使用完整引用。拒绝指令的 SourceRef 简写省略 relation。
+
+示例（虚构资料；说明工具协议，不可用于真实确认）：
 
 ```json
 {
   "api_version": "1",
-  "command": "source import",
-  "workspace_id": "ws_实际工作区ID",
-  "request_id": "req_本次操作唯一ID",
-  "data": {"kind": "user_statement", "text": "用户实际原话", "title": "用户补充"}
+  "command": "ingestion review",
+  "workspace_id": "ws_example",
+  "request_id": "req_review_example",
+  "data": {
+    "sources": [{"key":"raw","input":{"kind":"user_statement","text":"校园调研项目：本人访谈8名用户。","title":"用户提供的项目经历"}}],
+    "drafts": [{
+      "target_kind":"experience",
+      "changes":[
+        {"change_id":"new_project","operation":"create_experience","client_ref":"project",
+         "proposed":{"metadata":{"type":"project","title":"校园调研项目","organization":null,"role":null,"start_date":null,"end_date":null,"is_current":null},
+          "background":null,"limitations":[],
+          "field_evidence":{"type":[{"source_key":"raw","quote":"校园调研项目","relation":"supports"}],"title":[{"source_key":"raw","quote":"校园调研项目","relation":"supports"}]}}},
+        {"change_id":"new_fact","operation":"add_fact","client_ref":"interview","target":{"experience_ref":"project"},
+         "proposed":{"text":"本人访谈8名用户","kind":"action","contribution":"individual","completion_status":"completed","limitations":[],
+          "evidence":[{"source_key":"raw","quote":"本人访谈8名用户","relation":"supports"}]}}
+      ]
+    }]
+  }
 }
 ```
 
-以上中文 ID 是说明占位，实际 ID 须使用工具返回的 ASCII 标识。写请求和 current/revision 模式下的 wiki read、profile read 等审计读取需要 request_id。具体必需字段以 schema 为准；stdout 是单个 JSON，同时检查退出码、ok 和 data 内状态。
+返回 review_id、review_fingerprint、完整 drafts、display、sources 解析状态和 context_path。requires_user_response=true 时必须把候选交给宿主交互工具；没有交互工具则展示并在对话中等待，不自动 commit。display 是完整字段底稿，宿主可转为业务语言，但不能隐藏拟提交内容。
 
-| 操作 | 用途 |
-| --- | --- |
-| source import/read/search/reparse | Raw 保存、固定块读取、字面搜索、显式重新解析 |
-| draft create/read/patch/confirm | 候选审核与原子确认；同 Draft 只一种 target_kind |
-| wiki overview/search/read/history | 经历概览、工作事项检索、按需扩读和版本历史 |
-| wiki update | 有实际用户指令的局部修改、归档或恢复 |
-| profile read/update | 个人档案确认版本及字段局部更新 |
-| request read、operation inspect/recover | 回执查询及来源/备份恢复 |
+context_path 是项目根相对路径，内容含当前确认经历、档案、候选、拒绝记录和原文块。只通过宿主文件工具按需读取/搜索，不编辑该视图。它是可重建的读取产物，不是事实的另一个可编辑副本。重放请求可刷新视图；审核包仍绑定当时的候选版本。
 
-维护读取 `context.mode=current`；历史完整读取用 `context={"mode":"revision","revision":1}`。schema v3–v6 支持 `context={"mode":"snapshot","snapshot_id":"工具返回的ID"}`：生成取证使用该 generation 的固定快照，维护仍读取 current；快照不存在时不能回退 current。快照内按游标分页读取，查询过程不写入经历库，不要求 request_id，也不保存查询回执。生成选材按[生成工具](generation-operations.md)读取全部事项。current 游标绑定库变更序号，snapshot 游标绑定分页参数和快照；CURSOR_STALE 后在同一读取上下文从第一页重新查。
+## ingestion commit：仅提交真实确认范围
 
-字段来源 `field_evidence` 使用元数据字段名（例如 title、role、background），档案使用 fields 内的字段名（例如 institution、degree）。SourceRef 固定 source_id/parse_revision/block_id，可加 quote/range；EvidenceLink 还必须带 relation=supports/superseded/conflicts。证据引用合法不代表能支持句意，必须对照原文。
+```json
+{
+  "api_version":"1",
+  "command":"ingestion commit",
+  "workspace_id":"ws_example",
+  "request_id":"req_commit_example",
+  "data":{
+    "review_id":"req_review_example",
+    "review_fingerprint":"sha256:从review返回原样使用",
+    "user_response":"用户在展示候选后实际发出的确认原话"
+  }
+}
+```
 
-最小调用顺序：workspace status取得身份 → source import保存实际文件/原话 → source read读取返回source_id的原文 → draft create保存带来源的候选 → 展示内容 → 用户确认后draft read取得当前指纹 → draft confirm → wiki/profile读回。没有实际确认时停在候选，不能用示例确认代替用户授权。
+上例指纹及原话为说明占位。真实输入不能伪造或自行计算。approved 省略表示该包全部 pending 变更；部分确认传 `approved:[{draft_id,change_ids:[...]}]`，必须对应用户指定范围。不可把拒绝、修改或含糊回复当成确认。
 
-兼容性：录入维护最低schema v2，固定快照读取最低v3，当前支持至v6。已有兼容工作区直接使用。不兼容时保留资料并报告具体状态；workspace upgrade是既有维护工具，不是正常录入步骤，也不表示Skill提供自动更新或跨发行版本升级服务。
+commit 内部完成原话保存、审核引用、版本、指纹、来源及依赖校验，并原子提交全部选中 draft。返回 state=committed 和 results：每项含 mutation_id、experience_versions/profile_revision、client_ref_map、remaining_pending_change_ids。结果不会假定用户已经确认其余条目。
 
-解析依赖：jsonschema 必需；PDF 需 pypdf，DOCX 需 python-docx/lxml。依赖缺失会保存原件并返回 failed，不自动安装软件。来源上限20 MiB，文本UTF-8；PDF最多1000页（可显式降低）。DOCX正文段落和表格可定位，文本框/页眉页脚/图像不提取，返回partial。扫描PDF无OCR。
+无审核包、错误指纹、过期候选、越界或非依赖闭合的选择会失败；不会部分写入 Wiki。来源可能已经保存，不能将其视为事实已提交。空白 user_response 无效；非空文字不是独立的人类认证，宿主仍负责根据真实对话判断授权。
+
+重复原请求由回执返回，不增加版本。瞬态失败原请求重试；内容修改用新 request_id。版本冲突先 review 当前候选，修改后展示新包。context_path=null 表示读取视图未生成，提交 state 仍按实际回执判断；重放原请求重建视图，不重新提交事实。
+
+## 读取限制
+
+工作区至少 schema v2，支持当前 v6；普通录入不升级已有库。PDF/DOCX 解析仍使用现有依赖，20 MiB 来源上限；扫描 PDF 无 OCR，DOCX 文本框/页眉页脚/图像不承诺提取。宿主可直接阅读原件，但未能建立可靠来源引用时先补充可读资料，不冒充已完整覆盖。
+
+历史回执可继续查询，已有原件与事实版本不迁移。旧版本遗留的独立重解析在途操作只允许隔离并保留原件，不再恢复已删除的重解析命令。
