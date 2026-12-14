@@ -18,6 +18,8 @@ data 可包含 sources 与 drafts；均省略时生成当前只读视图，用�
 - drafts 局部修改：`{draft_id,expected_revision,actions:[...]}`。actions 遵循 DraftAction；不要整份覆盖候选。
 - drafts 继续审核：`{draft_id}`。读取当前候选并生成新审核包，无须调用独立读取工具。
 
+现有存储契约中的 contribution / completion_status 仅作兼容元数据，不是用户审核维度。新整理默认 contribution=individual；原文未明确进度时 completion_status=unknown，不追问、不推断已完成。原文明示的协作关系或进度按原意保留在事实正文中；审核展示重点是背景、问题、行动、结果，不输出分类标签。kind 仍按事实内容填写，供工具兼容使用。
+
 证据可用现有 SourceRef/EvidenceLink，或新来源简写：`{source_key:"raw",quote:"原文中的准确连续引文",relation:"supports"}`。工具要求引文唯一命中一个解析块，解析成固定 source_id/parse_revision/block_id；不能唯一定位时从 context_path 读取块后使用完整引用。拒绝指令的 SourceRef 简写省略 relation。
 
 示例（虚构资料；说明工具协议，不可用于真实确认）：
@@ -46,7 +48,7 @@ data 可包含 sources 与 drafts；均省略时生成当前只读视图，用�
 }
 ```
 
-返回 review_id、review_fingerprint、完整 drafts、display、sources 解析状态和 context_path。requires_user_response=true 时必须把候选交给宿主交互工具；没有交互工具则展示并在对话中等待，不自动 commit。display 是完整字段底稿，宿主可转为业务语言，但不能隐藏拟提交内容。
+返回 review_id、review_fingerprint、完整 drafts、display、sources 解析状态和 context_path。requires_user_response=true 时按[录入流程的展示顺序](ingestion.md#2-提交审核)，先发送完整候选的对话正文，再调用宿主交互工具请求确认；没有交互工具则在正文后提问并结束当前轮等待。display 是完整字段底稿，宿主可转为业务语言，但不能隐藏拟提交内容；工具返回本身不代表用户已经看到候选。
 
 context_path 是项目根相对路径，内容含当前确认经历、档案、候选、拒绝记录和原文块。只通过宿主文件工具按需读取/搜索，不编辑该视图。它是可重建的读取产物，不是事实的另一个可编辑副本。重放请求可刷新视图；审核包仍绑定当时的候选版本。
 

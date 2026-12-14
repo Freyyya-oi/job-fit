@@ -80,7 +80,8 @@ def display(views):
                   project_type='项目性质',text='工作事实',kind='事实类别',contribution='贡献归属',
                   completion_status='完成状态',status='状态',fields='档案字段',institution='学校',
                   degree='学历',major='专业',name='名称',level='级别',issuer='颁发机构',date='日期',
-                  score='成绩',section='档案类别',fact='工作事项',facts='工作事项',education_label='所属学历')
+                  score='成绩',section='档案类别',fact='工作事项',facts='工作事项',education_label='所属学历',
+                  gpa='平均绩点',ranking='排名',ranking_scope='排名范围')
     operations = dict(create_experience='新增经历',update_metadata='修改经历信息',add_fact='新增工作事实',
                       update_fact='修改工作事实',remove_fact='移除工作事实',restore_fact='恢复工作事实',
                       archive_experience='归档经历',restore_experience='恢复经历',link_source='补充来源',
@@ -92,7 +93,8 @@ def display(views):
 
     def fields(obj, prefix=''):
         for key, value in obj.items():
-            if key in ('evidence', 'field_evidence', 'derived_terms', 'experience_id', 'fact_id', 'item_id', 'revision'):
+            if key in ('evidence', 'field_evidence', 'derived_terms', 'experience_id', 'fact_id', 'item_id', 'revision',
+                       'kind', 'contribution', 'completion_status'):
                 continue
             label = labels.get(key, key)
             if isinstance(value, dict):
@@ -126,8 +128,8 @@ def display(views):
                     lines.append('  修改前/所属背景：')
                     lines.extend(fields(before))
             proposed = change.get('proposed', change.get('fields', {}))
-            # All proposed fields are visible; do not let a model-supplied summary
-            # conceal what the confirmation actually authorizes.
+            # Show business content without internal fact classification labels.
+            # Do not let a model-supplied summary conceal the proposed facts.
             if proposed:
                 lines.append('  拟保存内容：')
             lines.extend(fields(proposed))

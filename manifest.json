@@ -6,8 +6,8 @@
       "bytes": 1077
     },
     "SKILL.md": {
-      "sha256": "f77cab811b7eb36c0fafaa46c76dbedf35f55e4fbfc8bedde4037685b6f8e99a",
-      "bytes": 2811
+      "sha256": "3876631a63e497724f9380c8d326d52373dfee1ffe8ee2562a43a84e7503a3f6",
+      "bytes": 2806
     },
     "assets/PROVENANCE.md": {
       "sha256": "b42c7f00965011386ad6a1bb564a15bb7e3784ae0b382ee8df1559e3bac7a4be",
@@ -30,8 +30,8 @@
       "bytes": 977
     },
     "references/content-contract.md": {
-      "sha256": "8435d25d7982ff74d9fef2130ba39f137cad1894f0b93f972aebc3a08e82f111",
-      "bytes": 8697
+      "sha256": "c54b1fdd4bc7535d966cc66280f5039e0aa86d28bdab2cf2dde9b76821e83b92",
+      "bytes": 9086
     },
     "references/database-reading.md": {
       "sha256": "fb4611d94ff80a21188db7e61fe1b613b5f0dcb285a5838ec42792dd7768896c",
@@ -42,16 +42,16 @@
       "bytes": 3588
     },
     "references/ingestion-content.md": {
-      "sha256": "e77c2f9810dafde5e78c828f2b500b17ccf725574e03d3091a54351d88c3e8be",
-      "bytes": 4309
+      "sha256": "ab416be150d436444f613ec5fd815e6ddc68b79c5beab4e9e0dfd70d85e642fa",
+      "bytes": 8784
     },
     "references/ingestion-operations.md": {
-      "sha256": "10f4db527724838f896b2ec5ac25f1f0ddf64493d399e84c21824396013f07ae",
-      "bytes": 6353
+      "sha256": "972fbc7102d6870bf64073a20008fbd188f98cdb82d14f903cf2b1ecddc16c4a",
+      "bytes": 6954
     },
     "references/ingestion.md": {
-      "sha256": "27698c3e7e23c3b0d38d6cbc6e5c3f12fe58ccf9b982ac82ce7f9be0058a3103",
-      "bytes": 6337
+      "sha256": "4e0c0f2470715ce4af6c7550ebdef67fa8e02f2867571d47afc335f9b914bd6a",
+      "bytes": 8485
     },
     "references/modification-delivery.md": {
       "sha256": "f6abf7a44efce11504e8369a60a39322041acdb6c7559593cf8d27a69b0708d7",
@@ -106,8 +106,8 @@
       "bytes": 5703
     },
     "scripts/jobfit_cli/contracts/v1/contract.schema.json": {
-      "sha256": "409469a61da4022fd09df9a92859d091f0367176ec3b0b8026b01807ad66b956",
-      "bytes": 241704
+      "sha256": "25c4d3881c4af918b92c2925b87374ec33275840bf0f78d451ae92742e344c12",
+      "bytes": 244896
     },
     "scripts/jobfit_cli/contracts/v1/errors.json": {
       "sha256": "63442ae3fa599c795ad55a2ee7b83412348e2d9d28b7190efde8a73b7bdf9ee0",
@@ -122,8 +122,8 @@
       "bytes": 1771
     },
     "scripts/jobfit_cli/ingestion_review.py": {
-      "sha256": "41276517e899a9d7ec3454e79d2d256e200df6c18c4d25a266bce684d1f608e5",
-      "bytes": 14964
+      "sha256": "9db06bf771c76135228292c53ffbeaf8288e81b07eef02c285b11da830d6c718",
+      "bytes": 15127
     },
     "scripts/jobfit_cli/migrations/001.sql": {
       "sha256": "50f6dd26ac61fe7711bce8be64cd6caaa1303c6cb1e0c5c0500459155adfbe5a",
