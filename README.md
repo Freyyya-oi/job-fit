@@ -22,27 +22,37 @@
 | **简历定制** | “这是我想投的岗位 JD，帮我生成一份简历。” | 从已确认的事实工作项中选材，按岗位要求突出重点，交付**可编辑的 LaTeX 源码和 PDF 简历预览**。可指定模板，未指定时使用默认 LaTeX 模板。 |
 ## 安装方法
 
-1. 在 [GitHub Releases](https://github.com/Freyyya-oi/job-fit/releases) 下载 `jobfit-<版本>.zip`，解压后将完整的 `jobfit/` 文件夹放入宿主的 Skills 目录。安装入口为 `jobfit/SKILL.md`。
+首次使用前，请先准备运行环境，再初始化求职工作区。以下步骤适用于 Windows。
 
-2. 在 Codex、Antigravity 这类支持 Agent Skills 的 AI 编程工具中新建一个求职工作区。首次使用时，在对话框中输入：
+1. **安装 Skill。** 在 [GitHub Releases](https://github.com/Freyyya-oi/job-fit/releases/latest) 下载 `jobfit-<版本>.zip`，解压后将完整的 `jobfit/` 文件夹放入 Codex、Antigravity 等宿主的 Skills 目录。入口为 `jobfit/SKILL.md`；宿主需要支持读写本地文件、执行命令和查看 PDF。
 
-  > 请使用 $jobfit 检查依赖，在当前文件夹初始化求职工作区。生成简历时使用随包提供的默认模板。
+2. **准备 Python。** 安装 [Python 3.11 或更高版本](https://www.python.org/downloads/windows/)，确保宿主可以执行 Python。首次初始化时，让宿主在求职工作区内创建虚拟环境，并按安装包中的 `scripts/requirements.txt` 安装依赖：`jsonschema` 用于录入校验，`pypdf` 和 `python-docx` 用于读取 PDF、Word 原件。
 
-当前运行环境为 Windows。录入需要 Python 3.11+ 和安装包列出的 Python 依赖；生成由宿主直接读取数据库、编辑文件、调用 XeLaTeX 并查看 PDF，默认模板需要系统微软雅黑。PDF 查看使用宿主能力，不强制依赖 Poppler。不同 JD 各用独立目录，简历历史由用户自行管理。详细命令见[运行环境说明](jobfit/references/runtime.md)。
+3. **准备 LaTeX 编译器。** 生成 PDF 需要 **XeLaTeX**。已有可用环境可直接使用；否则可下载安装 [MiKTeX（官方 Windows 安装包）](https://miktex.org/download)，其中包含 XeLaTeX。安装后重新打开宿主，运行 `xelatex --version` 确认命令可用。首次编译可能需要联网补装宏包；默认模板还需要系统安装微软雅黑。仅录入文字资料时，可暂不安装 LaTeX。
 
-## 快速上手
+4. **按需准备轻量编辑器。** 推荐 [TeXworks（官方下载）](https://github.com/TeXworks/texworks/releases)，用于手动编辑 LaTeX 源码并预览 PDF。打开生成目录中的 `resume-zh.tex`，选择 **XeLaTeX** 编译即可。编辑器负责编辑和预览，编译器负责生成 PDF；单独安装编辑器不能替代 XeLaTeX。宿主已支持编辑和 PDF 查看时，可不额外安装编辑器。
 
-**第一步，录入经历。** 向 AI 描述自己做过的工作，也可以附上旧简历、项目记录或其他相关资料。
+## 快速开始
 
-> 这是我的xx经历，帮我整理进经历库
+**第一步，初始化环境与工作区（仅首次需要）。** 新建一个专门保存求职资料的文件夹，用宿主打开，然后输入：
 
-**第二步，事实确认。** 指出事实项的修正。
+> 请使用 $jobfit 初始化当前求职工作区：检查 Python 3.11+，在当前文件夹内创建并使用 Python 虚拟环境，按 Skill 包内 scripts/requirements.txt 安装依赖，执行 doctor 检查，再执行 setup 初始化本地经历库。检查 XeLaTeX 是否可用，并用随包默认模板试编译，确认字体和宏包齐全。缺少系统软件时，请告诉我下载和安装方法。
 
-> 事实确认无误/xxx处有误，请修改
+初始化会在当前文件夹的 `.data/workspace/` 建立本地 SQLite 经历库及资料目录，新库使用 schema v7。Python 依赖检查通过后，还需确认默认模板实际编译成功，才能开始生成 PDF。已有经历库请继续使用原工作区；旧库升级前先备份，再按[运行维护说明](jobfit/references/runtime-maintenance.md)显式升级。
 
-**第三步，发送目标 JD，生成简历。**确认经历后，把公司、岗位和招聘原文一起发给宿主，等待简历生成。
+**第二步，录入经历。** 向 AI 描述自己做过的工作，也可以附上旧简历、项目记录等资料：
 
-> 这是目标岗位JD，生成一份简历
+> 这是我的旧简历和实习记录，请整理成待确认的经历与个人档案。
+
+**第三步，确认事实。** 阅读宿主展示的候选内容，指出修正或明确确认。确认后才会保存到经历库：
+
+> 第 2 条职责改为“协助推进”，其余内容确认无误，请保存。
+
+**第四步，发送目标 JD，生成简历。** 提供公司、岗位和完整招聘原文：
+
+> 这是目标岗位 JD，请根据已确认经历，使用默认模板生成简历，检查全部 PDF 页面，交付可编辑 LaTeX 源码和 PDF。
+
+不同 JD 的产物分别保存在 `简历成品/<公司-岗位-短标识>/`，包含 JD、当前 LaTeX 源码、必要资源和最近成功编译的 `resume.pdf`。需要调整时，直接在对话中提出修改，或用 TeXworks 编辑源码。简历历史由用户自行管理。更多命令见[运行环境说明](jobfit/references/runtime.md)。
 
 ## 输出示例
 
@@ -72,26 +82,34 @@ Tailoring your resume can help it get past the initial screening. But rewriting 
 
 ### Installation
 
-1. Download `jobfit-<version>.zip` from [GitHub Releases](https://github.com/Freyyya-oi/job-fit/releases). Extract it and place the entire `jobfit/` folder in your host’s skills directory. The entry point is `jobfit/SKILL.md`.
-2. Open a workspace for your job search in an AI coding tool that supports Agent Skills, such as Codex or Antigravity. On first use, enter this prompt in the chat:
+Before first use, prepare the runtime environment, then initialize your job-search workspace. These steps target Windows.
 
-   > Use `$jobfit` to check dependencies and initialize my job-search workspace in the current folder. Use the bundled default template when generating resumes.
-
-The current runtime environment is Windows. Ingestion requires Python 3.11+ and the listed Python dependencies. For generation, the host reads SQLite, edits files, runs XeLaTeX and views the PDF directly; the default template needs Microsoft YaHei. Poppler is optional when the host can view PDFs. Each JD has its own folder; resume history is managed by the user. [Runtime setup and commands](jobfit/references/runtime.md)
+1. **Install the skill.** Download `jobfit-<version>.zip` from [GitHub Releases](https://github.com/Freyyya-oi/job-fit/releases/latest). Extract it and place the entire `jobfit/` folder in your host's Skills directory, such as Codex or Antigravity. The entry point is `jobfit/SKILL.md`. The host must support local file access, command execution and PDF viewing.
+2. **Prepare Python.** Install [Python 3.11 or later](https://www.python.org/downloads/windows/) and make sure your host can run it. During initialization, ask the host to create a virtual environment inside your workspace and install the skill's `scripts/requirements.txt`: `jsonschema` for ingestion validation, and `pypdf` / `python-docx` for reading PDF and Word source files.
+3. **Prepare a LaTeX compiler.** PDF generation requires **XeLaTeX**. Use an existing installation, or install [MiKTeX for Windows](https://miktex.org/download), which includes XeLaTeX. Reopen the host after installation and check `xelatex --version`. The first compilation may require internet access to install missing packages. The default template also requires Microsoft YaHei. You can defer LaTeX setup if you only want to add text materials for now.
+4. **Optionally install a lightweight editor.** [TeXworks (official downloads)](https://github.com/TeXworks/texworks/releases) supports source editing and PDF preview. Open the generated `resume-zh.tex` and select **XeLaTeX** to compile it. An editor handles editing and preview; a compiler produces the PDF. Installing an editor alone does not replace XeLaTeX. You can skip the editor if your host already supports editing and PDF viewing.
 
 ### Quick start
 
-**Step 1. Add your experience.** Describe your work or attach an old resume, project notes, or other relevant records.
+**Step 1. Initialize the environment and workspace (first use only).** Create a dedicated folder for your job search, open it in the host and enter:
 
-> Here’s my experience with [project or role]. Please organize it for my experience library.
+> Use `$jobfit` to initialize this job-search workspace: check Python 3.11+, create and use a virtual environment inside this folder, install dependencies from the skill's scripts/requirements.txt, run doctor, then run setup to initialize the local experience library. Check XeLaTeX and test-compile the bundled default template to verify fonts and packages. If system software is missing, show me how to download and install it.
 
-**Step 2. Confirm the facts.** Review the draft and point out any corrections.
+Initialization creates the local SQLite library and material folders under `.data/workspace/`, using schema v7 for a new database. After the Python dependency check, confirm that the default template actually compiles before generating PDFs. Keep using your existing workspace if you already have a library. Back up an older database before an explicit upgrade as described in [runtime maintenance](jobfit/references/runtime-maintenance.md).
 
-> The facts are correct. / Please correct [detail].
+**Step 2. Add your experience.** Describe your work or attach an old resume, project notes or other materials:
 
-**Step 3. Share the job description and generate your resume.** After confirming your experience, send the company name, role, and full job posting to your host.
+> Here are my old resume and internship notes. Please organize them into experience and profile drafts for my review.
 
-> Here’s the job description for my target role. Please generate a resume.
+**Step 3. Confirm the facts.** Review the displayed drafts and request corrections or explicitly confirm them. Only confirmed content is saved:
+
+> Change my responsibility in item 2 to “assisted with delivery.” The rest is correct; please save it.
+
+**Step 4. Share the JD and generate your resume.** Send the company, role and full job posting:
+
+> Here is the target JD. Use my confirmed experience and the default template to generate a resume, check every PDF page, and deliver editable LaTeX source and the PDF.
+
+Each JD has its own folder under `简历成品/<company-role-short-id>/`, containing the JD, current LaTeX source, required resources and the last successfully compiled `resume.pdf`. Request changes in chat or edit the source with TeXworks. Resume history is managed by the user. See [runtime setup and commands](jobfit/references/runtime.md) for details.
 
 ### Example output
 
